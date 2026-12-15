@@ -270,35 +270,6 @@
  * The site's motif, taken from the striped lawns in the photos:
  * alternating light and dark bands in two moss tones.
  * ---------------------------------------------------------------- */
-.stripes {
-  background-color: var(--color-moss-dark);
-  background-image: repeating-linear-gradient(
-    90deg,
-    var(--color-moss-dark) 0 44px,
-    var(--color-moss) 44px 88px
-  );
-}
-
-.stripe-band {
-  height: 14px;
-  background-image: repeating-linear-gradient(
-    90deg,
-    var(--color-moss-dark) 0 44px,
-    var(--color-moss) 44px 88px
-  );
-}
-
-/* Seasonal accent stripes, thin, used under labels. */
-.accent-rule {
-  height: 3px;
-  width: 3.5rem;
-  background-image: repeating-linear-gradient(
-    90deg,
-    var(--accent) 0 10px,
-    transparent 10px 14px
-  );
-}
-
 /* Buttons that sweep a stripe fill across on hover. */
 .btn-stripe {
   position: relative;
@@ -326,17 +297,6 @@
   }
 }
 
-/* Static film grain over photos, to even out phone sharpening. */
-.grain::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.06;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
 /* One grade for every job photo, so phone shots read as one set. */
 .graded {
   filter: saturate(0.9) contrast(1.04) brightness(0.98);
@@ -351,13 +311,6 @@
       animation-timeline: view();
       animation-range: entry 0% entry 70%;
     }
-
-    /* Hero mowing stripes drift slightly as the page scrolls. */
-    .stripe-drift {
-      animation: stripe-drift linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 100vh;
-    }
   }
 }
 
@@ -367,12 +320,6 @@
   }
   to {
     clip-path: inset(0 0 0 0);
-  }
-}
-
-@keyframes stripe-drift {
-  to {
-    background-position-x: 88px;
   }
 }
 
@@ -403,24 +350,6 @@
 @keyframes line-rise {
   to {
     transform: translate3d(0, 0, 0);
-  }
-}
-
-/* Town marquee. Pauses on hover or focus, stops under reduced motion. */
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee 38s linear infinite;
-}
-
-.marquee:hover .marquee-track,
-.marquee:focus-within .marquee-track {
-  animation-play-state: paused;
-}
-
-@keyframes marquee {
-  to {
-    transform: translate3d(-50%, 0, 0);
   }
 }
 
@@ -474,12 +403,6 @@
   .line-mask > span {
     transform: none;
     animation: none;
-  }
-
-  .marquee-track {
-    animation: none;
-    flex-wrap: wrap;
-    width: auto;
   }
 
   .btn-stripe::before,

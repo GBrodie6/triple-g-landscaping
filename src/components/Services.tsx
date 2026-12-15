@@ -91,7 +91,6 @@ export default function Services({ season }: { season: Season }) {
         <Reveal className="grid gap-6 lg:grid-cols-[1fr_1.2fr] lg:items-end lg:gap-16">
           <div>
             <h2 className="eyebrow text-ink">Our Services</h2>
-            <div className="accent-rule mt-4" aria-hidden="true" style={{ "--accent": "var(--color-moss)" } as React.CSSProperties} />
           </div>
           <p className="text-xl leading-relaxed text-moss/85 sm:text-2xl sm:leading-relaxed">
             A full range of landscaping services, from weekly lawn care to bigger

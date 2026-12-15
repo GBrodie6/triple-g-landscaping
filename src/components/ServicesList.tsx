@@ -53,12 +53,6 @@ export default function ServicesList({
               />
             </div>
           ))}
-          <div className="grain absolute inset-0" aria-hidden="true" />
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-night/80 to-transparent p-6 pt-16">
-            <p className="font-display text-sm font-bold tracking-[0.14em] text-stone-light uppercase">
-              {String(active + 1).padStart(2, "0")} / {String(services.length).padStart(2, "0")}
-            </p>
-          </div>
         </div>
       </div>
 
@@ -72,16 +66,8 @@ export default function ServicesList({
           >
             <div
               onMouseEnter={() => setActive(i)}
-              className="group grid grid-cols-[3rem_1fr] gap-x-4 py-7 outline-offset-4 sm:grid-cols-[4.5rem_1fr] sm:py-8"
+              className="py-7 sm:py-8"
             >
-              <span
-                className={`font-display text-2xl font-black tracking-[-0.04em] transition-colors sm:text-4xl ${
-                  i === active ? "text-moss-dark" : "text-moss/30"
-                } group-hover:text-moss-dark`}
-                aria-hidden="true"
-              >
-                {String(i + 1).padStart(2, "0")}
-              </span>
 
               <div>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -108,7 +94,6 @@ export default function ServicesList({
                     className="graded object-cover"
                     style={{ objectPosition: service.focus ?? "center" }}
                   />
-                  <div className="grain absolute inset-0" aria-hidden="true" />
                 </div>
               </div>
             </div>

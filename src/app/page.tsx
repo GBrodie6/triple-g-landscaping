@@ -7,7 +7,6 @@ import Hero from "@/components/Hero";
 import MobileCallBar from "@/components/MobileCallBar";
 import Reviews from "@/components/Reviews";
 import Services from "@/components/Services";
-import TownMarquee from "@/components/TownMarquee";
 import { getSeason, seasons } from "@/lib/season";
 
 /** Rebuilt hourly so the season theme follows the calendar. */
@@ -28,7 +27,6 @@ export default function Home() {
         <Equipment />
         <Gallery />
         <Reviews />
-        <TownMarquee />
         <Contact />
       </main>
       <Footer />

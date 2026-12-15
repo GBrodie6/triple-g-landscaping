@@ -58,8 +58,9 @@ committing rather than pushing broken code.
   winter from the date in Connecticut. It sets the `--accent` colour and which
   services lead the list, with a "Booking now" tag on them. The page revalidates
   hourly (`revalidate` in `page.tsx`) so this stays current.
-- **Mowing stripes are the motif.** `.stripes`, `.stripe-band`, and
-  `.accent-rule` in `globals.css`. Keep using them rather than new patterns.
+- **Keep decoration out.** No giant faded wordmarks, marquees, film grain,
+  stripe bands, or 01/02 numbering. Owen and Griffin read those as template
+  filler. Real photos and plain type carry the design.
 - **Motion is restrained.** Subtle reveals on scroll, staggered in the gallery
   and reviews, hover lift on cards. Everything is disabled under
   `prefers-reduced-motion` in `globals.css`, so keep it that way.

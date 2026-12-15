@@ -14,13 +14,12 @@ const points = [
 export default function Equipment() {
   return (
     <section data-surface="dark" className="relative bg-moss-dark text-stone">
-      <div className="stripe-band" aria-hidden="true" />
       <div className="container-x grid gap-12 py-20 sm:py-28 lg:grid-cols-2 lg:gap-20">
         {/* On large screens the photo holds in place while the list moves
             past it. Plain CSS sticky, so there is no scroll-jacking. */}
         <div>
           <Reveal className="lg:sticky lg:top-28">
-            <div className="wipe grain relative aspect-[4/3] overflow-hidden rounded-3xl sm:aspect-[4/5] lg:aspect-square">
+            <div className="wipe relative aspect-[4/3] overflow-hidden rounded-3xl sm:aspect-[4/5] lg:aspect-square">
               <Image
                 src="/images/lawn-tractor.jpg"
                 alt="Triple G Landscaping's commercial zero-turn mower parked on a freshly cut lawn in Madison, CT"

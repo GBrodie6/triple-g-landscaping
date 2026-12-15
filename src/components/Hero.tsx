@@ -31,7 +31,6 @@ export default function Hero() {
           className="absolute inset-0 bg-gradient-to-r from-night/70 via-night/10 to-transparent"
           aria-hidden="true"
         />
-        <div className="grain absolute inset-0" aria-hidden="true" />
       </div>
 
       <div className="container-x flex min-h-[100svh] flex-col pt-28 pb-10 sm:pb-14">
@@ -109,8 +108,6 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* Mowing stripes along the bottom edge, drifting as you scroll. */}
-      <div className="stripe-band stripe-drift absolute inset-x-0 bottom-0" aria-hidden="true" />
     </section>
   );
 }

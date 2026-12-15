@@ -92,7 +92,7 @@ export default function GalleryTrack({ photos }: { photos: Photo[] }) {
         aria-label="Job photos"
         tabIndex={0}
       >
-        {photos.map((photo, i) => (
+        {photos.map((photo) => (
           <li
             key={photo.src}
             className="zoom-frame relative aspect-[4/5] w-[78vw] shrink-0 overflow-hidden rounded-3xl bg-moss-dark sm:w-[46vw] lg:w-[30rem]"
@@ -105,7 +105,6 @@ export default function GalleryTrack({ photos }: { photos: Photo[] }) {
               className="graded object-cover"
               style={{ objectPosition: photo.focus ?? "center" }}
             />
-            <div className="grain absolute inset-0" aria-hidden="true" />
             <div
               className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-night/85 to-transparent"
               aria-hidden="true"
@@ -114,15 +113,12 @@ export default function GalleryTrack({ photos }: { photos: Photo[] }) {
               <p className="font-display text-lg leading-tight font-bold tracking-[-0.02em] text-stone-light sm:text-xl">
                 {photo.caption}
               </p>
-              <span className="font-display text-xs font-bold tracking-[0.14em] text-stone/70" aria-hidden="true">
-                {String(i + 1).padStart(2, "0")}
-              </span>
             </div>
           </li>
         ))}
 
         {/* Closing tile, so the track ends on a way to get in touch. */}
-        <li className="stripes relative flex aspect-[4/5] w-[78vw] shrink-0 flex-col justify-end overflow-hidden rounded-3xl p-7 sm:w-[46vw] sm:p-10 lg:w-[30rem]">
+        <li className="relative flex aspect-[4/5] bg-moss w-[78vw] shrink-0 flex-col justify-end overflow-hidden rounded-3xl p-7 sm:w-[46vw] sm:p-10 lg:w-[30rem]">
           <p className="eyebrow" style={{ color: "var(--accent)" }}>
             Your yard next
           </p>
@@ -138,19 +134,7 @@ export default function GalleryTrack({ photos }: { photos: Photo[] }) {
         </li>
       </ul>
 
-      <div className="container-x mt-8 flex items-center justify-between gap-6">
-        <p className="font-display text-sm font-bold tracking-[0.14em] text-moss-dark tabular-nums" aria-live="polite">
-          {String(index + 1).padStart(2, "0")}
-          <span className="text-moss/40"> / {String(photos.length).padStart(2, "0")}</span>
-        </p>
-
-        <div className="hidden h-px flex-1 bg-moss/20 sm:block" aria-hidden="true">
-          <div
-            className="h-px bg-moss-dark transition-[width] duration-500"
-            style={{ width: `${((index + 1) / photos.length) * 100}%` }}
-          />
-        </div>
-
+      <div className="container-x mt-8 flex justify-end">
         <div className="flex gap-2">
           {([-1, 1] as const).map((dir) => (
             <button
