@@ -27,13 +27,13 @@ type Service = {
 const services: Service[] = [
   {
     title: "Weekly Mowing",
-    body: "A consistent cut on the same day each week, with clean lines, blown-off walkways, and nothing left behind.",
+    body: "Clean cut, same day every week.",
     Icon: MowerIcon,
     image: {
-      src: "/images/lawn-3.jpg",
-      alt: "Wide roadside lawn in Madison, CT with fresh mower lines fanning out toward the street",
+      src: "/images/mow-1.jpg",
+      alt: "Red walk-behind mower cutting fresh stripes into a lawn at dusk in Madison, CT",
     },
-    focus: "50% 42%",
+    focus: "50% 62%",
   },
   {
     title: "Mulching & Bed Maintenance",
@@ -47,17 +47,17 @@ const services: Service[] = [
   },
   {
     title: "Spring & Fall Cleanups",
-    body: "Beds cut back, leaves cleared, debris hauled off, and the yard reset so the season starts and ends the right way.",
+    body: "Seasonal cleanups, keeping your property in top-notch condition year round.",
     Icon: CleanupIcon,
     image: {
-      src: "/images/leaf-2.jpg",
-      alt: "Autumn leaves raked into a long row along a driveway during a fall cleanup in Madison, CT",
+      src: "/images/cleanup-3.jpg",
+      alt: "Landscaper with a backpack blower moving a long row of fall leaves off a lawn in Madison, CT",
     },
-    focus: "50% 45%",
+    focus: "50% 50%",
   },
   {
     title: "Snow & Ice Removal",
-    body: "Driveways and walkways plowed after each storm, and salt down on the ice so the property stays walkable all winter.",
+    body: "Driveways and walkways cleared after each storm, and salt applied to keep you safe.",
     Icon: SnowIcon,
     image: {
       src: "/images/snow-2.jpg",
@@ -70,8 +70,8 @@ const services: Service[] = [
     body: "Aeration, dethatching, and overseeding to fix compacted or thin lawns and get real grass growing back.",
     Icon: AerationIcon,
     image: {
-      src: "/images/lawn-4.jpg",
-      alt: "Thick striped backyard lawn running up to a Madison, CT home after mowing",
+      src: "/images/aeration-1.jpg",
+      alt: "Yellow stand-on aerator on a green lawn in front of a white colonial home in Madison, CT",
     },
     focus: "50% 55%",
   },
@@ -108,8 +108,7 @@ export default function Services() {
           <h2 className="eyebrow text-ink">Our Services</h2>
           <p className="mt-6 text-xl leading-relaxed text-moss/85 sm:text-2xl sm:leading-relaxed">
             A full range of landscaping services, from weekly lawn care to bigger
-            seasonal work. Take a look below, and reach out if you need something
-            that&apos;s not listed.
+            seasonal work.
           </p>
         </Reveal>
 

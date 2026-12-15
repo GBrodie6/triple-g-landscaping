@@ -4,7 +4,7 @@ export const site = {
   tagline: "Residential lawn care & landscaping on the Connecticut shoreline.",
   phoneDisplay: "(203) 994-1680",
   phoneHref: "+12039941680",
-  email: "tripleglandscaping18@gmail.com",
+  email: "owenmcconville18@gmail.com",
   established: 2019,
   city: "Madison",
   state: "CT",
@@ -21,7 +21,7 @@ export const site = {
    * Structured data only. The review count is deliberately kept out of visible
    * copy, which says "5.0 stars on Google" with no number attached.
    */
-  reviewCount: 7,
+  reviewCount: 9,
   hours: [
     { days: "Monday – Friday", time: "7:30am – 5:00pm" },
     { days: "Saturday – Sunday", time: "8:30am – 5:00pm" },

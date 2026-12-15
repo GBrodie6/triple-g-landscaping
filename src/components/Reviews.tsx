@@ -30,6 +30,15 @@ const quotes = [
     quote: "Fantastic job! 10/10 recommend Triple G Landscaping.",
     name: "Catherine K.",
   },
+  {
+    quote:
+      "Triple G is reliable, does high quality work and flexible with meeting the needs of our landscaping. Couldn't recommend highly enough!",
+    name: "Ginny M.",
+  },
+  {
+    quote: "Always great work! And best prices around.",
+    name: "Christian C.",
+  },
 ];
 
 export default function Reviews() {
@@ -74,7 +83,7 @@ export default function Reviews() {
           </figure>
         </Reveal>
 
-        <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {quotes.map((item, i) => (
             <Reveal
               key={item.name}

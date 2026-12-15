@@ -12,9 +12,9 @@ type Photo = {
 /** Ten photos plus the closing call to action fill the grid exactly. */
 const photos: Photo[] = [
   {
-    src: "/images/lawn-2.jpg",
-    alt: "Striped green lawn sloping toward a Madison, CT home after a spring mowing",
-    caption: "Spring mowing, Madison, CT",
+    src: "/images/lawn-5.jpg",
+    alt: "Wide lawn with sharp alternating mowing stripes in front of autumn trees in Madison, CT",
+    caption: "Fresh stripes, Madison, CT",
     focus: "50% 55%",
   },
   {
@@ -24,9 +24,9 @@ const photos: Photo[] = [
     focus: "50% 52%",
   },
   {
-    src: "/images/leaf-1.jpg",
-    alt: "Zero-turn mower on a lawn beside a long row of leaves cleared to the driveway edge during a fall cleanup",
-    caption: "Fall cleanup along the driveway",
+    src: "/images/bagger-1.jpg",
+    alt: "Zero-turn mower with a leaf bagger parked on a mowed lawn during a fall cleanup in Madison, CT",
+    caption: "Fall leaf pickup with the bagger",
     focus: "50% 50%",
   },
   {
@@ -48,9 +48,9 @@ const photos: Photo[] = [
     focus: "50% 45%",
   },
   {
-    src: "/images/flowerbed-2.jpg",
-    alt: "Freshly mulched bed cut along a shaded tree line beside a mowed lawn in Madison, CT",
-    caption: "New bed cut along the tree line",
+    src: "/images/wall-2.jpg",
+    alt: "Curved fieldstone retaining wall around a mulched bed with young shrubs and a stacked log pile behind it",
+    caption: "Fieldstone wall and new shrub bed",
     focus: "50% 55%",
   },
   {
@@ -60,9 +60,9 @@ const photos: Photo[] = [
     focus: "50% 50%",
   },
   {
-    src: "/images/flowerbed-7.jpg",
-    alt: "Crisp mulch bed with rounded shrubs edged tight against a green lawn at a Connecticut home",
-    caption: "Shrub beds cut in against the lawn",
+    src: "/images/wall-1.jpg",
+    alt: "Winding fieldstone border around a wooded mulch bed with a stacked log pile in Madison, CT",
+    caption: "Stone-bordered bed in the woods",
     focus: "50% 45%",
   },
   {

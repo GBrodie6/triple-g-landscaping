@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { site } from "@/lib/site";
 import Reveal from "./Reveal";
 
 /** Short labels rather than sentences, so six of them read as a scannable set. */
@@ -33,9 +32,8 @@ export default function Equipment() {
               weight the headline used to. */}
           <h2 className="eyebrow text-sage-light">Reliability</h2>
           <p className="mt-6 text-xl leading-relaxed text-stone/85 sm:text-2xl sm:leading-relaxed">
-            Triple G started in {site.established} with one mower and a handful of
-            neighbors. It runs the same way now. {site.owner} quotes the job, does the
-            job, and stands behind it.
+            We provide reliable lawn care and landscaping services to homeowners in
+            Madison and surrounding areas.
           </p>
 
           <ul className="mt-10 grid gap-x-8 gap-y-4 border-t border-stone/15 pt-8 sm:grid-cols-2">

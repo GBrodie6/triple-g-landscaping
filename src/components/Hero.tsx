@@ -62,9 +62,9 @@ export default function Hero() {
             className="hero-in mt-6 max-w-xl text-lg leading-relaxed text-stone/85 sm:text-xl"
             style={{ "--hero-delay": "340ms" } as React.CSSProperties}
           >
-            {site.owner} runs every job himself, mowing, mulching, and seasonal
-            cleanups for homes across {site.city} and the Connecticut shoreline.
-            He&apos;s also the one who answers the phone when you call.
+            Locally owned and operated, we provide reliable, dependable lawn care
+            and landscaping for homes across {site.city} and the Connecticut
+            shoreline.
           </p>
 
           <div

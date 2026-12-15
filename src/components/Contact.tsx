@@ -74,11 +74,11 @@ export default function Contact() {
         <Reveal className="max-w-2xl">
           <p className="eyebrow text-sage-light">Get a free quote</p>
           <h2 className="mt-3 text-[clamp(2rem,5.4vw,3.25rem)] text-stone-light">
-            Call or text {site.owner} directly.
+            Call, text, or email us.
           </h2>
           <p className="mt-5 text-lg leading-relaxed text-stone/75">
-            Fastest way to get a number on your property. Tell us the town and what the
-            yard needs. Most quotes come back the same day.
+            The fastest way to get a quote. Tell us your address and what you want
+            done.
           </p>
         </Reveal>
 
@@ -168,8 +168,8 @@ export default function Contact() {
                 Or send a quote request
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-moss/70">
-                This opens your email app with the details filled in, addressed to{" "}
-                {site.owner}.
+                This opens your email app with the details filled in, addressed to
+                us.
               </p>
 
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
