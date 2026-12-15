@@ -48,7 +48,7 @@ export const seasons: Record<Season, SeasonInfo> = {
   },
   winter: {
     label: "Winter",
-    accent: "#a9c2cf",
+    accent: "#dcebf2",
     nowBooking: "Now booking snow and ice removal",
     inSeason: ["snow"],
   },

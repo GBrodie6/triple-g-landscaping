@@ -74,9 +74,8 @@ export default function Reviews() {
 
         <Reveal delay={80} className="mt-12">
           <figure className="relative overflow-hidden rounded-3xl bg-moss-dark p-8 text-stone sm:p-14 lg:p-20">
-            <div className="stripes absolute inset-y-0 right-0 w-1/3 opacity-40 [mask-image:linear-gradient(to_left,black,transparent)]" aria-hidden="true" />
             <QuoteMarkIcon className="relative w-14 text-[color:var(--accent)] sm:w-20" />
-            <blockquote className="relative mt-6 max-w-5xl font-accent text-[clamp(1.35rem,2.6vw,2.35rem)] leading-[1.3] text-stone-light italic">
+            <blockquote className="relative mt-6 max-w-3xl text-lg leading-relaxed text-stone-light sm:text-xl sm:leading-relaxed">
               <p>&ldquo;{featured.quote}&rdquo;</p>
             </blockquote>
             <figcaption className="relative mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-stone/20 pt-6">
@@ -99,7 +98,7 @@ export default function Reviews() {
               className="mb-5 break-inside-avoid rounded-2xl border border-moss/12 bg-stone p-7"
             >
               <Stars size={15} className="text-ink" />
-              <blockquote className="mt-4 font-accent text-[1.35rem] leading-[1.35] text-moss-dark">
+              <blockquote className="mt-4 text-base leading-relaxed text-moss-dark sm:text-lg sm:leading-relaxed">
                 <p>&ldquo;{item.quote}&rdquo;</p>
               </blockquote>
               <p className="mt-5 font-display text-sm font-extrabold tracking-[0.06em] text-moss/70 uppercase">

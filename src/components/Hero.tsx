@@ -1,11 +1,9 @@
 import Image from "next/image";
 import { site } from "@/lib/site";
-import { seasons, type Season } from "@/lib/season";
 import Stars from "./Stars";
 import { PhoneIcon } from "./Icons";
 
-export default function Hero({ season }: { season: Season }) {
-  const info = seasons[season];
+export default function Hero() {
 
   return (
     <section
@@ -49,24 +47,13 @@ export default function Hero({ season }: { season: Season }) {
         </div>
 
         <div className="mt-auto">
-          <p
-            className="hero-in mb-6 inline-flex items-center gap-3 rounded-full border border-stone-light/20 bg-night/50 py-2 pr-4 pl-3 text-sm text-stone-light backdrop-blur-sm"
-            style={{ "--hero-delay": "120ms" } as React.CSSProperties}
-          >
-            <span
-              className="size-2 rounded-full"
-              style={{ background: "var(--accent)" }}
-              aria-hidden="true"
-            />
-            <span>{info.nowBooking}</span>
-          </p>
 
           <h1 className="wordmark text-[clamp(2rem,calc((100vw-4rem)/9.8),7.5rem)] text-stone-light">
             <span className="line-mask" style={{ "--hero-delay": "180ms" } as React.CSSProperties}>
               <span>Triple G</span>
             </span>
             <span className="line-mask" style={{ "--hero-delay": "300ms" } as React.CSSProperties}>
-              <span style={{ color: "var(--accent)" }}>Landscaping</span>
+              <span>Landscaping</span>
             </span>
           </h1>
 

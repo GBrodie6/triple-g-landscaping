@@ -55,8 +55,8 @@ committing rather than pushing broken code.
 - **Reviews are real Google reviews.** Attribution is first name plus last
   initial only. Don't invent testimonials or change the rating.
 - **Season system.** `src/lib/season.ts` picks spring, summer, fall, or
-  winter from the date in Connecticut. It sets the `--accent` colour, the hero
-  "Now booking" line, and which services lead the list. The page revalidates
+  winter from the date in Connecticut. It sets the `--accent` colour and which
+  services lead the list, with a "Booking now" tag on them. The page revalidates
   hourly (`revalidate` in `page.tsx`) so this stays current.
 - **Mowing stripes are the motif.** `.stripes`, `.stripe-band`, and
   `.accent-rule` in `globals.css`. Keep using them rather than new patterns.
