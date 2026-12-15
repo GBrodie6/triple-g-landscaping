@@ -1,12 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Inter } from "next/font/google";
+import { Archivo, Instrument_Serif, Inter } from "next/font/google";
 import { site, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const archivo = Archivo({
   subsets: ["latin"],
-  weight: ["600", "700", "800", "900"],
+  // Variable font with the width axis, so the hero wordmark can run expanded.
+  axes: ["wdth"],
   variable: "--font-archivo",
+  display: "swap",
+});
+
+const serif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-serif",
   display: "swap",
 });
 
@@ -82,12 +91,10 @@ const localBusinessJsonLd = {
     "@type": "City",
     name: `${town}, ${site.state}`,
   })),
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: site.rating,
-    reviewCount: site.reviewCount,
-    bestRating: 5,
-  },
+  // No aggregateRating here on purpose. Google does not show stars for
+  // reviews a business publishes about itself, so the profile is linked
+  // through sameAs instead.
+  sameAs: [site.googleUrl],
   openingHoursSpecification: [
     {
       "@type": "OpeningHoursSpecification",
@@ -124,7 +131,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${archivo.variable} ${inter.variable}`}>
+    <html lang="en" className={`${archivo.variable} ${inter.variable} ${serif.variable}`}>
       <body>
         <a href="#main" className="skip-link">
           Skip to main content

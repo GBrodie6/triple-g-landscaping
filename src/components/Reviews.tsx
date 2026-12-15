@@ -48,32 +48,39 @@ export default function Reviews() {
         <Reveal className="flex flex-col items-start gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
             <p className="eyebrow text-ink">Reviews</p>
-            <h2 className="mt-3 text-[clamp(2rem,5.4vw,3.25rem)] text-moss-dark">
+            <h2 className="mt-3 text-[clamp(2rem,5.4vw,3.75rem)] text-moss-dark">
               What customers say.
             </h2>
           </div>
 
-          <div className="flex items-center gap-4 rounded-2xl border border-moss/15 bg-stone px-6 py-4">
+          <a
+            href={site.googleUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="lift flex items-center gap-4 rounded-2xl border border-moss/15 bg-stone px-6 py-4"
+          >
             <span className="font-display text-4xl leading-none font-extrabold tracking-[-0.04em] text-moss-dark">
               {site.rating.toFixed(1)}
             </span>
             <span className="flex flex-col gap-1">
               <Stars size={16} className="text-ink" />
-              <span className="text-sm text-moss/75">stars on Google</span>
+              <span className="text-sm text-moss/75 underline decoration-moss/30 underline-offset-4">
+                Read our reviews on Google
+              </span>
             </span>
-          </div>
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
         </Reveal>
 
-        <Reveal delay={80} className="mt-10">
-          <figure className="lift relative overflow-hidden rounded-3xl bg-moss p-8 text-stone sm:p-12">
-            <QuoteMarkIcon
-              className="absolute -top-2 right-6 w-24 text-sage/15 sm:right-10 sm:w-32"
-            />
-            <Stars size={20} className="text-sage-light" />
-            <blockquote className="relative mt-6 font-display text-[1.25rem] leading-[1.5] font-semibold tracking-[-0.02em] text-stone-light sm:text-[1.6rem] sm:leading-[1.45]">
+        <Reveal delay={80} className="mt-12">
+          <figure className="relative overflow-hidden rounded-3xl bg-moss-dark p-8 text-stone sm:p-14 lg:p-20">
+            <div className="stripes absolute inset-y-0 right-0 w-1/3 opacity-40 [mask-image:linear-gradient(to_left,black,transparent)]" aria-hidden="true" />
+            <QuoteMarkIcon className="relative w-14 text-[color:var(--accent)] sm:w-20" />
+            <blockquote className="relative mt-6 max-w-5xl font-accent text-[clamp(1.35rem,2.6vw,2.35rem)] leading-[1.3] text-stone-light italic">
               <p>&ldquo;{featured.quote}&rdquo;</p>
             </blockquote>
-            <figcaption className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-stone/20 pt-6">
+            <figcaption className="relative mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-stone/20 pt-6">
+              <Stars size={16} className="text-sage-light" />
               <span className="font-display text-base font-extrabold tracking-[-0.01em] text-stone-light">
                 {featured.name}
               </span>
@@ -83,19 +90,19 @@ export default function Reviews() {
           </figure>
         </Reveal>
 
-        <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-5 gap-5 sm:columns-2 lg:columns-3">
           {quotes.map((item, i) => (
             <Reveal
               key={item.name}
               as="li"
-              delay={140 + i * 110}
-              className="lift flex h-full flex-col rounded-2xl border border-moss/12 bg-stone p-6"
+              delay={(i % 3) * 110}
+              className="mb-5 break-inside-avoid rounded-2xl border border-moss/12 bg-stone p-7"
             >
               <Stars size={15} className="text-ink" />
-              <blockquote className="mt-4 flex-1 leading-relaxed text-moss/85">
+              <blockquote className="mt-4 font-accent text-[1.35rem] leading-[1.35] text-moss-dark">
                 <p>&ldquo;{item.quote}&rdquo;</p>
               </blockquote>
-              <p className="mt-5 font-display text-sm font-extrabold tracking-[0.02em] text-moss-dark uppercase">
+              <p className="mt-5 font-display text-sm font-extrabold tracking-[0.06em] text-moss/70 uppercase">
                 {item.name}
               </p>
             </Reveal>

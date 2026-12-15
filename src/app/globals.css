@@ -19,6 +19,7 @@
 
   --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-accent: var(--font-serif), ui-serif, Georgia, serif;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -31,6 +32,8 @@
        background flip it via data-surface, since black on near-black is
        invisible. */
     --focus-ring: var(--color-ink);
+    /* Seasonal accent. page.tsx overrides it per season. */
+    --accent: var(--color-sage-light);
   }
 
   [data-surface="dark"] {
@@ -48,7 +51,9 @@
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    overflow-x: hidden;
+    /* clip, not hidden: hidden turns body into a scroll container and
+       breaks position: sticky on the services and reliability photos. */
+    overflow-x: clip;
   }
 
   h1,
@@ -175,6 +180,27 @@
   animation: hero-media-in 1.4s var(--ease-out-soft) forwards;
 }
 
+/* Hero photo settles from a slight zoom. Scale only, so the LCP image is
+   visible from the first frame. */
+@keyframes hero-settle {
+  from {
+    transform: scale(1.05);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.hero-settle {
+  animation: hero-settle 1.8s var(--ease-out-soft) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-settle {
+    animation: none;
+  }
+}
+
 /* Cards and photos: gentle lift on hover, and on keyboard focus. */
 .lift {
   transition:
@@ -234,6 +260,230 @@
   .zoom-frame:hover img,
   .zoom-frame:focus-within img {
     transform: none;
+    transition: none;
+  }
+}
+
+
+/* ---------------------------------------------------------------- *
+ * Mowing stripes
+ * The site's motif, taken from the striped lawns in the photos:
+ * alternating light and dark bands in two moss tones.
+ * ---------------------------------------------------------------- */
+.stripes {
+  background-color: var(--color-moss-dark);
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--color-moss-dark) 0 44px,
+    var(--color-moss) 44px 88px
+  );
+}
+
+.stripe-band {
+  height: 14px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--color-moss-dark) 0 44px,
+    var(--color-moss) 44px 88px
+  );
+}
+
+/* Seasonal accent stripes, thin, used under labels. */
+.accent-rule {
+  height: 3px;
+  width: 3.5rem;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--accent) 0 10px,
+    transparent 10px 14px
+  );
+}
+
+/* Buttons that sweep a stripe fill across on hover. */
+.btn-stripe {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.btn-stripe::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: repeating-linear-gradient(
+    115deg,
+    transparent 0 10px,
+    rgba(15, 15, 14, 0.12) 10px 20px
+  );
+  transform: translateX(-101%);
+  transition: transform 0.5s var(--ease-out-soft);
+}
+
+@media (hover: hover) {
+  .btn-stripe:hover::before {
+    transform: translateX(0);
+  }
+}
+
+/* Static film grain over photos, to even out phone sharpening. */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* One grade for every job photo, so phone shots read as one set. */
+.graded {
+  filter: saturate(0.9) contrast(1.04) brightness(0.98);
+}
+
+/* Photo reveal: a left-to-right wipe, like a single mowing pass. Native
+   scroll-driven animation where supported; otherwise photos simply show. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .wipe {
+      animation: wipe linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+
+    /* Hero mowing stripes drift slightly as the page scrolls. */
+    .stripe-drift {
+      animation: stripe-drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+  }
+}
+
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes stripe-drift {
+  to {
+    background-position-x: 88px;
+  }
+}
+
+/* Large display wordmark. Archivo is loaded with its width axis. */
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 125%;
+  letter-spacing: -0.03em;
+  line-height: 0.86;
+  text-transform: uppercase;
+}
+
+/* Line-by-line rise for the hero wordmark. */
+.line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+}
+
+.line-mask > span {
+  display: block;
+  transform: translate3d(0, 105%, 0);
+  animation: line-rise 1s var(--ease-out-soft) forwards;
+  animation-delay: var(--hero-delay, 0ms);
+}
+
+@keyframes line-rise {
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Town marquee. Pauses on hover or focus, stops under reduced motion. */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 38s linear infinite;
+}
+
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Horizontal gallery track. Native swipe and snap, no scroll-jacking. */
+.snap-track {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.snap-track::-webkit-scrollbar {
+  display: none;
+}
+
+.snap-track > * {
+  scroll-snap-align: start;
+}
+
+/* Reliability checklist: each tick draws in as it scrolls into view. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tick-draw path {
+      stroke-dasharray: 24;
+      animation: tick linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 40%;
+    }
+  }
+}
+
+@keyframes tick {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Mobile call bar slides up from the bottom edge. */
+.call-bar {
+  transform: translate3d(0, 110%, 0);
+  transition: transform 0.4s var(--ease-out-soft);
+}
+
+.call-bar[data-visible] {
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line-mask > span {
+    transform: none;
+    animation: none;
+  }
+
+  .marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+  }
+
+  .btn-stripe::before,
+  .call-bar {
     transition: none;
   }
 }

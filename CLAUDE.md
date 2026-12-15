@@ -54,6 +54,12 @@ committing rather than pushing broken code.
   the OG image.
 - **Reviews are real Google reviews.** Attribution is first name plus last
   initial only. Don't invent testimonials or change the rating.
+- **Season system.** `src/lib/season.ts` picks spring, summer, fall, or
+  winter from the date in Connecticut. It sets the `--accent` colour, the hero
+  "Now booking" line, and which services lead the list. The page revalidates
+  hourly (`revalidate` in `page.tsx`) so this stays current.
+- **Mowing stripes are the motif.** `.stripes`, `.stripe-band`, and
+  `.accent-rule` in `globals.css`. Keep using them rather than new patterns.
 - **Motion is restrained.** Subtle reveals on scroll, staggered in the gallery
   and reviews, hover lift on cards. Everything is disabled under
   `prefers-reduced-motion` in `globals.css`, so keep it that way.

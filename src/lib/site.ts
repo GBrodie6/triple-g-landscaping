@@ -16,10 +16,12 @@ export const site = {
     "Westbrook",
     "Durham",
   ],
+  /** Google Business Profile, where the reviews live. */
+  googleUrl: "https://maps.google.com/?cid=13257055366675189483",
   rating: 5.0,
   /**
-   * Structured data only. The review count is deliberately kept out of visible
-   * copy, which says "5.0 stars on Google" with no number attached.
+   * Kept for reference only. Visible copy says "5.0 stars on Google" with no
+   * number attached, and the JSON-LD leaves ratings out (see layout.tsx).
    */
   reviewCount: 9,
   hours: [

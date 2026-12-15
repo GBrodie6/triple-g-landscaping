@@ -13,54 +13,68 @@ const points = [
 
 export default function Equipment() {
   return (
-    <section data-surface="dark" className="bg-moss-dark py-20 text-stone sm:py-28">
-      <div className="container-x grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-        <Reveal className="zoom-frame relative aspect-[4/3] overflow-hidden rounded-2xl sm:aspect-[4/5] lg:aspect-[1/1]">
-          <Image
-            src="/images/lawn-tractor.jpg"
-            alt="Triple G Landscaping's commercial zero-turn mower parked on a freshly cut lawn in Madison, CT"
-            fill
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            className="object-cover"
-            style={{ objectPosition: "50% 48%" }}
-          />
-        </Reveal>
+    <section data-surface="dark" className="relative bg-moss-dark text-stone">
+      <div className="stripe-band" aria-hidden="true" />
+      <div className="container-x grid gap-12 py-20 sm:py-28 lg:grid-cols-2 lg:gap-20">
+        {/* On large screens the photo holds in place while the list moves
+            past it. Plain CSS sticky, so there is no scroll-jacking. */}
+        <div>
+          <Reveal className="lg:sticky lg:top-28">
+            <div className="wipe grain relative aspect-[4/3] overflow-hidden rounded-3xl sm:aspect-[4/5] lg:aspect-square">
+              <Image
+                src="/images/lawn-tractor.jpg"
+                alt="Triple G Landscaping's commercial zero-turn mower parked on a freshly cut lawn in Madison, CT"
+                fill
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="graded object-cover"
+                style={{ objectPosition: "50% 48%" }}
+              />
+            </div>
+          </Reveal>
+        </div>
 
-        <Reveal delay={120}>
-          {/* The section runs without a display headline, so the label carries
-              the heading semantics and the lead paragraph takes the visual
-              weight the headline used to. */}
-          <h2 className="eyebrow text-sage-light">Reliability</h2>
-          <p className="mt-6 text-xl leading-relaxed text-stone/85 sm:text-2xl sm:leading-relaxed">
-            We provide reliable lawn care and landscaping services to homeowners in
-            Madison and surrounding areas.
-          </p>
+        <div className="lg:py-10">
+          <Reveal>
+            {/* The section runs without a display headline, so the label
+                carries the heading semantics. */}
+            <h2 className="eyebrow" style={{ color: "var(--accent)" }}>
+              Reliability
+            </h2>
+            <p className="mt-6 font-display text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.12] font-extrabold tracking-[-0.03em] text-stone-light">
+              We provide reliable lawn care and landscaping services to homeowners
+              in Madison and surrounding areas.
+            </p>
+          </Reveal>
 
-          <ul className="mt-10 grid gap-x-8 gap-y-4 border-t border-stone/15 pt-8 sm:grid-cols-2">
-            {points.map((point) => (
-              <li
+          <ul className="mt-12 border-t border-stone/15">
+            {points.map((point, i) => (
+              <Reveal
                 key={point}
-                className="flex items-center gap-3 font-display text-base font-extrabold tracking-[-0.02em] text-stone-light sm:text-lg"
+                as="li"
+                delay={i * 60}
+                className="tick-draw flex items-center gap-5 border-b border-stone/15 py-6 font-display text-xl font-extrabold tracking-[-0.02em] text-stone-light sm:text-2xl"
               >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                  className="shrink-0 text-sage-light"
-                >
-                  <path d="M4.5 12.5l5 5 10-11" />
-                </svg>
+                <span className="grid size-10 shrink-0 place-items-center rounded-full border border-stone/25">
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    style={{ color: "var(--accent)" }}
+                  >
+                    <path d="M4.5 12.5l5 5 10-11" />
+                  </svg>
+                </span>
                 {point}
-              </li>
+              </Reveal>
             ))}
           </ul>
-        </Reveal>
+        </div>
       </div>
     </section>
   );
