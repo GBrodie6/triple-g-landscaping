@@ -38,10 +38,10 @@ const services: (Omit<ServiceItem, "inSeason"> & { key: ServiceKey })[] = [
     title: "Snow & Ice Removal",
     body: "Driveways and walkways cleared after each storm, and salt applied to keep you safe.",
     image: {
-      src: "/images/snow-2.jpg",
-      alt: "Driveway plowed clear to the pavement up to the garage at a Madison, CT home after a snowstorm",
+      src: "/images/snow-1.jpg",
+      alt: "Residential driveway plowed down to the pavement between snowbanks after a winter storm in Madison, CT",
     },
-    focus: "50% 42%",
+    focus: "50% 50%",
   },
   {
     key: "aeration",
@@ -68,10 +68,10 @@ const services: (Omit<ServiceItem, "inSeason"> & { key: ServiceKey })[] = [
     title: "General Landscaping",
     body: "Design and installation for new landscaping features, plus ongoing upkeep for larger properties.",
     image: {
-      src: "/images/flowerbed-1.jpg",
-      alt: "Brick walkway curving past mulched beds of lavender and shrubs at the front of a shoreline Connecticut home",
+      src: "/images/wall-2.jpg",
+      alt: "Curved fieldstone retaining wall around a mulched bed with young shrubs and a stacked log pile behind it",
     },
-    focus: "50% 45%",
+    focus: "50% 60%",
   },
 ];
 

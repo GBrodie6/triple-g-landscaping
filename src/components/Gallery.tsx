@@ -39,9 +39,9 @@ const photos: Photo[] = [
     focus: "50% 45%",
   },
   {
-    src: "/images/wall-2.jpg",
-    alt: "Curved fieldstone retaining wall around a mulched bed with young shrubs and a stacked log pile behind it",
-    caption: "Fieldstone wall and new shrub bed",
+    src: "/images/flowerbed-1.jpg",
+    alt: "Brick walkway curving past mulched beds of lavender and shrubs at the front of a shoreline Connecticut home",
+    caption: "Front beds along a brick walkway",
     focus: "50% 55%",
   },
   {
