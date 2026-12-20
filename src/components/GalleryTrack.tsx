@@ -13,9 +13,9 @@ export type Photo = {
 };
 
 /**
- * Horizontal track of job photos. Native swipe and scroll snap, with
- * previous and next buttons and a counter. On desktop the row also slides
- * sideways on its own as the page scrolls down past it. The page's vertical
+ * Horizontal track of job photos. Native swipe, with previous and next
+ * buttons and a counter. The row also slides sideways on its own as the
+ * page scrolls down past it. The page's vertical
  * scroll is never taken over or pinned.
  */
 export default function GalleryTrack({ photos }: { photos: Photo[] }) {
@@ -99,14 +99,15 @@ export default function GalleryTrack({ photos }: { photos: Photo[] }) {
             });
         },
       );
-      // Desktop: as the section passes through the viewport, page scroll
-      // nudges the row sideways, so the photos travel left on their own.
-      // It adds to wherever the row already is, so the buttons and manual
-      // scrolling still work, and it stands aside while a button scroll
-      // runs. Snap is off here, since it would pull every small step back
-      // to a tile edge. Phones and tablets keep plain swipe with snap.
+      // Every screen size: as the section passes through the viewport,
+      // page scroll nudges the row sideways, so the photos travel left on
+      // their own. It adds to wherever the row already is, so the buttons
+      // and swiping still work, and it stands aside while a button scroll
+      // runs. Snap is off while this runs, since it would pull every small
+      // step back to a tile edge. Under reduced motion the row stays put
+      // and keeps its snap.
       mm.add(
-        "(min-width: 768px) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+        "(prefers-reduced-motion: no-preference)",
         () => {
           const section = track.closest("section") ?? track;
           track.setAttribute("data-drift", "");
@@ -151,11 +152,15 @@ export default function GalleryTrack({ photos }: { photos: Photo[] }) {
     const item = track.children[next] as HTMLElement | undefined;
     if (!item) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    item.scrollIntoView({
-      behavior: reduce ? "auto" : "smooth",
-      block: "nearest",
-      inline: "start",
-    });
+    // Scroll the row only. scrollIntoView can also nudge the page up or
+    // down, which the scroll-linked drift would then turn into extra
+    // sideways travel, leaving the row between photos.
+    const left =
+      track.scrollLeft +
+      item.getBoundingClientRect().left -
+      track.getBoundingClientRect().left -
+      parseFloat(getComputedStyle(track).paddingLeft);
+    track.scrollTo({ left, behavior: reduce ? "auto" : "smooth" });
   }
 
   return (

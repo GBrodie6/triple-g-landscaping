@@ -360,7 +360,7 @@
   scroll-snap-align: start;
 }
 
-/* Desktop drift in GalleryTrack drives the row from page scroll. */
+/* The drift in GalleryTrack drives the row from page scroll. */
 .snap-track[data-drift] {
   scroll-snap-type: none;
 }
