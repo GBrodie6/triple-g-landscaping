@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { gsap, useGSAP } from "@/lib/gsap";
 
 export type Photo = {
   src: string;
@@ -63,6 +64,45 @@ export default function GalleryTrack({ photos }: { photos: Photo[] }) {
     };
   }, [update]);
 
+  // Each photo drifts a little inside its tile as the track scrolls
+  // sideways, for a touch of depth. Tablets and up only, and off under
+  // reduced motion. It only reads the track's own scroll, so the buttons,
+  // counter, and scroll lock above are untouched.
+  useGSAP(
+    () => {
+      const track = trackRef.current;
+      if (!track) return;
+      const mm = gsap.matchMedia();
+      mm.add(
+        "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
+        () => {
+          track
+            .querySelectorAll<HTMLElement>("[data-parallax]")
+            .forEach((layer) => {
+              gsap.fromTo(
+                layer,
+                { xPercent: -4 },
+                {
+                  xPercent: 4,
+                  ease: "none",
+                  scrollTrigger: {
+                    trigger: layer.parentElement,
+                    scroller: track,
+                    horizontal: true,
+                    start: "left right",
+                    end: "right left",
+                    scrub: true,
+                  },
+                },
+              );
+            });
+        },
+      );
+      return () => mm.revert();
+    },
+    { scope: trackRef },
+  );
+
   function go(direction: 1 | -1, at: number) {
     const track = trackRef.current;
     if (!track) return;
@@ -97,14 +137,21 @@ export default function GalleryTrack({ photos }: { photos: Photo[] }) {
             key={photo.src}
             className="zoom-frame relative aspect-[4/5] w-[78vw] shrink-0 overflow-hidden rounded-3xl bg-moss-dark sm:w-[46vw] lg:w-[30rem]"
           >
-            <Image
-              src={photo.src}
-              alt={photo.alt}
-              fill
-              sizes="(min-width: 1024px) 30rem, (min-width: 640px) 46vw, 78vw"
-              className="graded object-cover"
-              style={{ objectPosition: photo.focus ?? "center" }}
-            />
+            {/* Wider than the tile on tablets and up, so the parallax
+                drift never shows an edge. */}
+            <div
+              data-parallax=""
+              className="absolute inset-0 md:inset-y-0 md:-inset-x-[6%]"
+            >
+              <Image
+                src={photo.src}
+                alt={photo.alt}
+                fill
+                sizes="(min-width: 1024px) 34rem, (min-width: 640px) 52vw, 78vw"
+                className="graded object-cover"
+                style={{ objectPosition: photo.focus ?? "center" }}
+              />
+            </div>
             <div
               className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-night/85 to-transparent"
               aria-hidden="true"
