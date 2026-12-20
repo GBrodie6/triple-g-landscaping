@@ -302,51 +302,16 @@
   filter: saturate(0.9) contrast(1.04) brightness(0.98);
 }
 
-/* Photo reveal: a left-to-right wipe, like a single mowing pass. Native
-   scroll-driven animation where supported; otherwise photos simply show. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .wipe {
-      animation: wipe linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 70%;
-    }
-  }
-}
-
-@keyframes wipe {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-/* The photo inside a wipe frame also settles from a slight zoom as it
-   enters. The frame is overflow: hidden, which makes it the image's own
-   scroll container, so view() on the image would never move. The frame
-   names its view timeline instead and the image follows that. */
+/* Photo reveal (PhotoReveal.tsx). Start state before GSAP takes over, so
+   nothing flashes at full size first. Under reduced motion the photo is
+   simply shown. */
 @media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    .wipe {
-      view-timeline: --wipe-frame;
-    }
-
-    .wipe img {
-      animation: wipe-settle linear both;
-      animation-timeline: --wipe-frame;
-      animation-range: entry 0% cover 50%;
-    }
+  .photo-reveal {
+    clip-path: inset(7% 6% 7% 6% round var(--reveal-r, 16px));
   }
-}
 
-@keyframes wipe-settle {
-  from {
-    transform: scale(1.12);
-  }
-  to {
-    transform: scale(1);
+  .photo-reveal img {
+    transform: scale(1.14);
   }
 }
 

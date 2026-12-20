@@ -1,4 +1,5 @@
 import Image from "next/image";
+import PhotoReveal from "./PhotoReveal";
 import Reveal from "./Reveal";
 
 /** Short labels rather than sentences, so six of them read as a scannable set. */
@@ -19,7 +20,10 @@ export default function Equipment() {
             past it. Plain CSS sticky, so there is no scroll-jacking. */}
         <div>
           <Reveal className="lg:sticky lg:top-28">
-            <div className="wipe relative aspect-[4/3] overflow-hidden rounded-3xl sm:aspect-[4/5] lg:aspect-square">
+            <PhotoReveal
+              radius={24}
+              className="relative aspect-[4/3] overflow-hidden rounded-3xl sm:aspect-[4/5] lg:aspect-square"
+            >
               <Image
                 src="/images/lawn-tractor.jpg"
                 alt="Triple G Landscaping's commercial zero-turn mower parked on a freshly cut lawn in Madison, CT"
@@ -28,7 +32,7 @@ export default function Equipment() {
                 className="graded object-cover"
                 style={{ objectPosition: "50% 48%" }}
               />
-            </div>
+            </PhotoReveal>
           </Reveal>
         </div>
 

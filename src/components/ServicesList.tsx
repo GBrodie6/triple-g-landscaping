@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import PhotoReveal from "./PhotoReveal";
 import Reveal from "./Reveal";
 
 export type ServiceItem = {
@@ -85,7 +86,10 @@ export default function ServicesList({
                 </p>
 
                 {/* Phone and tablet photo. */}
-                <div className="wipe relative mt-5 aspect-[4/3] overflow-hidden rounded-2xl bg-moss-dark sm:aspect-[16/9] lg:hidden">
+                <PhotoReveal
+                  radius={16}
+                  className="relative mt-5 aspect-[4/3] overflow-hidden rounded-2xl bg-moss-dark sm:aspect-[16/9] lg:hidden"
+                >
                   <Image
                     src={service.image.src}
                     alt={service.image.alt}
@@ -94,7 +98,7 @@ export default function ServicesList({
                     className="graded object-cover"
                     style={{ objectPosition: service.focus ?? "center" }}
                   />
-                </div>
+                </PhotoReveal>
               </div>
             </div>
           </Reveal>
