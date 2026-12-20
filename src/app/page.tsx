@@ -2,6 +2,7 @@ import Contact from "@/components/Contact";
 import Equipment from "@/components/Equipment";
 import Footer from "@/components/Footer";
 import Gallery from "@/components/Gallery";
+import GrassDivider from "@/components/GrassDivider";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import MobileCallBar from "@/components/MobileCallBar";
@@ -23,6 +24,7 @@ export default function Home() {
       <Header />
       <main id="main">
         <Hero />
+        <GrassDivider />
         <Services season={season} />
         <Equipment />
         <Gallery />
