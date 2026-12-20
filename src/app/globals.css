@@ -442,31 +442,3 @@
     transition: none;
   }
 }
-
-/* ---------------------------------------------------------------- *
- * Grass divider between the hero and services (GrassDivider.tsx).
- * The uncut layer is the same lawn photo, dimmed, desaturated and
- * softened so the stripes barely read. GSAP scrubs the cut layer's
- * clip-path; under reduced motion the cut lawn shows in full.
- * ---------------------------------------------------------------- */
-.grass-uncut {
-  filter: saturate(0.45) brightness(0.62) contrast(0.9) blur(1.5px);
-  transform: scale(1.04);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  /* Start of the pass. GSAP scrubs from here. */
-  .grass-cut {
-    clip-path: inset(0% 100% 0% 0%);
-  }
-
-  .grass-edge {
-    transform: translateX(-100%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .grass-edge {
-    display: none;
-  }
-}
