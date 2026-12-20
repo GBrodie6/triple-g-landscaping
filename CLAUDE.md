@@ -60,10 +60,25 @@ committing rather than pushing broken code.
   hourly (`revalidate` in `page.tsx`) so this stays current.
 - **Keep decoration out.** No giant faded wordmarks, marquees, film grain,
   stripe bands, or 01/02 numbering. Owen and Griffin read those as template
-  filler. Real photos and plain type carry the design.
+  filler. Real photos and plain type carry the design. Two exceptions are
+  allowed because they tie straight to the services: the grass divider under
+  the hero (`GrassDivider.tsx`, a mowing pass over a real lawn photo) and a
+  seasonal ambient layer on the hero (snow in winter, a few leaves in fall).
+  The ambient layer was tried and cut for now: over the summer hero photo the
+  snow read as specks and drifted behind the nav. If it comes back it stays
+  off text, pauses off screen, and goes if it looks gimmicky. Drawn or vector
+  stand-ins for real things (grass blades, mower icons) looked like clip-art
+  and were replaced, so use photography for anything literal.
 - **Motion is restrained.** Subtle reveals on scroll, staggered in the gallery
-  and reviews, hover lift on cards. Everything is disabled under
-  `prefers-reduced-motion` in `globals.css`, so keep it that way.
+  and reviews, hover lift on cards, native CSS scroll-driven animation for
+  simple reveals (`.wipe`, `.tick-draw`). GSAP + ScrollTrigger handle what CSS
+  cannot: the grass pass, hero parallax, the gallery drift and tile parallax.
+  GSAP is set up once in `src/lib/gsap.ts` and imported only by client
+  components, always through `useGSAP` with `gsap.matchMedia()` so it reverts
+  on unmount. No Lenis or smooth-scroll libraries: they break the sticky
+  services and reliability photos. Animate transform and opacity (clip-path
+  for wipes) only. Everything is disabled under `prefers-reduced-motion`, so
+  keep it that way.
 - **Accessibility.** Semantic sections, a skip link, and a visible `:focus-visible`
   outline. Don't remove focus styles.
 
