@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { site } from "@/lib/site";
+import HeroParallax from "./HeroParallax";
 import Stars from "./Stars";
 import { PhoneIcon } from "./Icons";
 
@@ -13,7 +14,7 @@ export default function Hero() {
     >
       {/* The photo is the LCP element, so it paints straight away. Only a
           slow scale settle runs on it, never an opacity fade from zero. */}
-      <div className="absolute inset-0 -z-10">
+      <HeroParallax className="absolute inset-0 -z-10">
         <Image
           src="/images/lawn-1.jpg"
           alt="Freshly mowed backyard lawn with clean mowing stripes at a home in Madison, CT"
@@ -31,7 +32,7 @@ export default function Hero() {
           className="absolute inset-0 bg-gradient-to-r from-night/70 via-night/10 to-transparent"
           aria-hidden="true"
         />
-      </div>
+      </HeroParallax>
 
       <div className="container-x flex min-h-[100svh] flex-col pt-28 pb-10 sm:pb-14">
         {/* Corner details, set like a title card. */}
