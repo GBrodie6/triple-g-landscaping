@@ -395,6 +395,11 @@
   scroll-snap-align: start;
 }
 
+/* Desktop drift in GalleryTrack drives the row from page scroll. */
+.snap-track[data-drift] {
+  scroll-snap-type: none;
+}
+
 /* Reliability checklist: each tick draws in as it scrolls into view. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {

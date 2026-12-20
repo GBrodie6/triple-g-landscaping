@@ -13,9 +13,10 @@ export type Photo = {
 };
 
 /**
- * Horizontal track of job photos. Native swipe and scroll snap on every
- * screen size, with previous and next buttons and a counter. The page's
- * vertical scroll is never taken over.
+ * Horizontal track of job photos. Native swipe and scroll snap, with
+ * previous and next buttons and a counter. On desktop the row also slides
+ * sideways on its own as the page scrolls down past it. The page's vertical
+ * scroll is never taken over or pinned.
  */
 export default function GalleryTrack({ photos }: { photos: Photo[] }) {
   const trackRef = useRef<HTMLUListElement>(null);
@@ -96,6 +97,39 @@ export default function GalleryTrack({ photos }: { photos: Photo[] }) {
                 },
               );
             });
+        },
+      );
+      // Desktop: as the section passes through the viewport, page scroll
+      // nudges the row sideways, so the photos travel left on their own.
+      // It adds to wherever the row already is, so the buttons and manual
+      // scrolling still work, and it stands aside while a button scroll
+      // runs. Snap is off here, since it would pull every small step back
+      // to a tile edge. Phones and tablets keep plain swipe with snap.
+      mm.add(
+        "(min-width: 768px) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+        () => {
+          const section = track.closest("section") ?? track;
+          track.setAttribute("data-drift", "");
+          const proxy = { p: 0 };
+          let last = 0;
+          gsap.to(proxy, {
+            p: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: section,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.8,
+            },
+            onUpdate: () => {
+              const delta = proxy.p - last;
+              last = proxy.p;
+              if (performance.now() < lockUntil.current) return;
+              const range = (track.scrollWidth - track.clientWidth) * 0.5;
+              track.scrollLeft += delta * range;
+            },
+          });
+          return () => track.removeAttribute("data-drift");
         },
       );
       return () => mm.revert();
