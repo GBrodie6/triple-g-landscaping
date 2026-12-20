@@ -62,17 +62,22 @@ committing rather than pushing broken code.
   stripe bands, or 01/02 numbering. Owen and Griffin read those as template
   filler. Real photos and plain type carry the design. Two exceptions are
   allowed because they tie straight to the services: the grass divider under
-  the hero (`GrassDivider.tsx`, a mowing pass over a real lawn photo) and a
+  the hero (`GrassDivider.tsx`, a real striped lawn photo that pans
+  sideways with scroll) and a
   seasonal ambient layer on the hero (snow in winter, a few leaves in fall).
   The ambient layer was tried and cut for now: over the summer hero photo the
   snow read as specks and drifted behind the nav. If it comes back it stays
   off text, pauses off screen, and goes if it looks gimmicky. Drawn or vector
   stand-ins for real things (grass blades, mower icons) looked like clip-art
-  and were replaced, so use photography for anything literal.
+  and were replaced, so use photography for anything literal. Scrubbed
+  before/after splits and clip wipes that stop half open (a bright half next
+  to a dark half, a sliver of photo) looked broken on phones: reveals play
+  through on a timer once triggered (`PhotoReveal.tsx`).
 - **Motion is restrained.** Subtle reveals on scroll, staggered in the gallery
   and reviews, hover lift on cards, native CSS scroll-driven animation for
-  simple reveals (`.wipe`, `.tick-draw`). GSAP + ScrollTrigger handle what CSS
-  cannot: the grass pass, hero parallax, the gallery drift and tile parallax.
+  the reliability ticks (`.tick-draw`). GSAP + ScrollTrigger handle the rest:
+  the grass pan, hero parallax, photo reveals, the gallery drift (every screen
+  size) and tile parallax (tablet and up).
   GSAP is set up once in `src/lib/gsap.ts` and imported only by client
   components, always through `useGSAP` with `gsap.matchMedia()` so it reverts
   on unmount. No Lenis or smooth-scroll libraries: they break the sticky
