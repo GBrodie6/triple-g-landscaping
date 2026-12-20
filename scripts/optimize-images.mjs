@@ -226,6 +226,27 @@ async function main() {
     .toFile(path.join(appDir, "opengraph-image.jpg"));
 
   console.log("\nGenerated icon.png, apple-icon.png, opengraph-image.jpg");
+
+  await makeLawnStrip();
+}
+
+/**
+ * Wide crop of the stripes in lawn-3.jpg for the grass divider under the
+ * hero. Grass only: no trees, house, or shadows in frame.
+ */
+async function makeLawnStrip() {
+  const src = path.join(imagesDir, "lawn-3.jpg");
+  const { width, height } = await sharp(src).metadata();
+  await sharp(src)
+    .extract({
+      left: 0,
+      top: Math.round(height * 0.6),
+      width,
+      height: Math.round(height * 0.22),
+    })
+    .jpeg({ quality: 80, mozjpeg: true })
+    .toFile(path.join(imagesDir, "lawn-strip.jpg"));
+  console.log("Generated lawn-strip.jpg");
 }
 
 main().catch((err) => {
