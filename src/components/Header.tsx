@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { site } from "@/lib/site";
 import { PhoneIcon } from "./Icons";
 
@@ -15,9 +15,22 @@ const navLinks = [
 export default function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  // Desktop only: the bar slides away while reading down the page and
+  // comes back as soon as the reader scrolls up.
+  const [hidden, setHidden] = useState(false);
+  const lastY = useRef(0);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      const delta = y - lastY.current;
+      if (!desktop.matches || y < 400) setHidden(false);
+      else if (delta > 6) setHidden(true);
+      else if (delta < -6) setHidden(false);
+      if (Math.abs(delta) > 6) lastY.current = y;
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -41,11 +54,11 @@ export default function Header() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,transform] duration-300 ease-[var(--ease-out-soft)] focus-within:translate-y-0 motion-reduce:transition-colors ${
         scrolled || open
           ? "bg-stone/95 shadow-[0_1px_0_0_rgba(44,59,31,0.14)] backdrop-blur-md"
           : "bg-transparent"
-      }`}
+      } ${hidden && !open ? "-translate-y-full" : "translate-y-0"}`}
     >
       <div className="container-x flex h-20 items-center justify-between gap-4">
         <a
@@ -66,7 +79,9 @@ export default function Header() {
             alt=""
             width={900}
             height={390}
-            className="h-12 w-auto sm:h-14"
+            className={`h-12 w-auto origin-left transition-transform duration-300 ease-[var(--ease-out-soft)] motion-reduce:transition-none sm:h-14 ${
+              scrolled && !open ? "scale-[0.84]" : "scale-100"
+            }`}
             priority
           />
         </a>
