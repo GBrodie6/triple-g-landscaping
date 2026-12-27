@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Instrument_Serif, Inter } from "next/font/google";
 import { site, siteUrl } from "@/lib/site";
+import MotionLayer from "@/components/motion/MotionLayer";
 import "./globals.css";
+import "./motion.css";
 
 const archivo = Archivo({
   subsets: ["latin"],
@@ -137,6 +139,7 @@ export default function RootLayout({
           Skip to main content
         </a>
         {children}
+        <MotionLayer />
         <script
           type="application/ld+json"
           // Static, build-time literal. No user input reaches this string.

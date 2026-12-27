@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
+import PhotoViewer, { type PhotoViewerHandle } from "./PhotoViewer";
 
 export type Photo = {
   src: string;
@@ -20,6 +21,7 @@ export type Photo = {
  */
 export default function GalleryTrack({ photos }: { photos: Photo[] }) {
   const trackRef = useRef<HTMLUListElement>(null);
+  const viewer = useRef<PhotoViewerHandle>(null);
   const [index, setIndex] = useState(0);
   // Mirrors index synchronously, so quick repeat clicks don't read a stale
   // value while a smooth scroll is still running.
@@ -165,13 +167,14 @@ export default function GalleryTrack({ photos }: { photos: Photo[] }) {
 
   return (
     <div className="mt-12">
+      <PhotoViewer photos={photos} ref={viewer} />
       <ul
         ref={trackRef}
         className="snap-track flex gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 md:scroll-px-8 md:px-8 lg:gap-6 lg:scroll-px-[max(2rem,calc((100vw-78rem)/2+2rem))] lg:px-[max(2rem,calc((100vw-78rem)/2+2rem))]"
         aria-label="Job photos"
         tabIndex={0}
       >
-        {photos.map((photo) => (
+        {photos.map((photo, i) => (
           <li
             key={photo.src}
             className="zoom-frame relative aspect-[4/5] w-[78vw] shrink-0 overflow-hidden rounded-3xl bg-moss-dark sm:w-[46vw] lg:w-[30rem]"
@@ -200,6 +203,13 @@ export default function GalleryTrack({ photos }: { photos: Photo[] }) {
                 {photo.caption}
               </p>
             </div>
+            <button
+              type="button"
+              data-photo=""
+              onClick={(event) => viewer.current?.open(i, event.currentTarget)}
+              aria-label={`Open photo: ${photo.caption}`}
+              className="absolute inset-0 cursor-zoom-in rounded-3xl"
+            />
           </li>
         ))}
 

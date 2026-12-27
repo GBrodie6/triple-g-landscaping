@@ -1,0 +1,138 @@
+/* Motion layer styles. Colours and timing come from the --mk-* variables that
+   each site sets. Every rule sits behind the reduced-motion check. */
+:root {
+  --mk-accent: currentColor;
+  --mk-on-accent: #fff;
+  --mk-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --mk-z: 9000;
+}
+.mk-cursor, .mk-press, .mk-progress { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Scroll reveals. The hidden state exists only while the attribute does. */
+  [data-mk-fx] { will-change: opacity, translate, clip-path; }
+  [data-mk-fx="rise"]:not([data-mk-in]) { opacity: 0; translate: 0 36px; }
+  [data-mk-fx="left"]:not([data-mk-in]) { opacity: 0; translate: -44px 0; }
+  [data-mk-fx="right"]:not([data-mk-in]) { opacity: 0; translate: 44px 0; }
+  [data-mk-fx="zoom"]:not([data-mk-in]) { opacity: 0; scale: 0.9; }
+  [data-mk-fx="tilt"]:not([data-mk-in]) { opacity: 0; translate: 0 48px; rotate: 1 0 0 -18deg; }
+  /* A sliver stays unclipped: a fully clipped box never counts as on screen. */
+  [data-mk-fx="mask"]:not([data-mk-in]) { opacity: 0; clip-path: inset(0 0 94% 0); translate: 0 0.5em; }
+  [data-mk-fx="wipe"]:not([data-mk-in]) { opacity: 0; clip-path: inset(0 94% 0 0); }
+  [data-mk-fx="mask"][data-mk-in], [data-mk-fx="wipe"][data-mk-in] { clip-path: inset(-0.2em -0.2em -0.2em -0.2em); }
+  [data-mk-fx="mask"][data-mk-in], [data-mk-fx="wipe"][data-mk-in] { --mk-fade: 0.15s; }
+  [data-mk-fx][data-mk-in] {
+    transition:
+      opacity var(--mk-fade, 0.7s) var(--mk-ease) calc(var(--mk-delay, 0) * 1ms),
+      translate 0.9s var(--mk-ease) calc(var(--mk-delay, 0) * 1ms),
+      scale 0.9s var(--mk-ease) calc(var(--mk-delay, 0) * 1ms),
+      rotate 0.9s var(--mk-ease) calc(var(--mk-delay, 0) * 1ms),
+      clip-path 0.95s var(--mk-ease) calc(var(--mk-delay, 0) * 1ms) !important;
+  }
+
+  /* Pointer effects */
+  [data-mk-stage] { perspective: 1100px; }
+  [data-mk-tilt] { transition: rotate 0.18s ease-out, box-shadow 0.25s ease, border-color 0.25s ease; }
+  [data-mk-pull] { transition: translate 0.18s ease-out, background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s, scale 0.2s; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .mk-cursor {
+      display: grid; place-items: center; position: fixed; left: -19px; top: -19px;
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 1.5px solid var(--mk-accent); color: var(--mk-on-accent);
+      pointer-events: none; z-index: var(--mk-z); opacity: 0; scale: 0.5;
+      transition: opacity 0.25s, scale 0.35s var(--mk-ease), background-color 0.25s, border-color 0.25s;
+    }
+    .mk-cursor > span { font: 600 5.6px/1 var(--mk-font, inherit); letter-spacing: 0.02em; opacity: 0; transition: opacity 0.2s; white-space: nowrap; }
+    .mk-cursor[data-on="rest"] { opacity: 0.55; scale: 0.7; }
+    .mk-cursor[data-on="link"] { opacity: 1; scale: 1.25; }
+    .mk-cursor[data-on="label"] { opacity: 1; scale: 2.05; background: var(--mk-accent); }
+    .mk-cursor[data-on="label"] > span { opacity: 1; }
+    .mk-cursor[data-on="off"] { opacity: 0; }
+    .mk-cursor[data-down] { scale: 0.85; }
+    .mk-cursor[data-on="label"][data-down] { scale: 1.75; }
+  }
+
+  .mk-press {
+    display: block; position: fixed; width: 44px; height: 44px; margin: -22px 0 0 -22px;
+    border-radius: 50%; border: 2px solid var(--mk-accent); pointer-events: none;
+    z-index: var(--mk-z); animation: mk-press 0.5s ease-out both;
+  }
+  @keyframes mk-press { from { scale: 0.2; opacity: 0.9; } to { scale: 1.5; opacity: 0; } }
+
+  .mk-progress {
+    display: block; position: fixed; inset: var(--mk-progress-top, 0px) 0 auto 0; height: 3px;
+    background: var(--mk-accent); transform-origin: 0 50%; transform: scaleX(0);
+    pointer-events: none; z-index: var(--mk-progress-z, var(--mk-z));
+  }
+  @supports (animation-timeline: scroll()) {
+    @keyframes mk-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .mk-progress { animation: mk-progress auto linear both; animation-timeline: scroll(root); }
+  }
+
+  /* Scroll-linked: runs on the compositor, and is simply absent where the
+     browser cannot do it. */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes mk-section { from { clip-path: inset(0 var(--mk-inset, 5%) 0 var(--mk-inset, 5%) round var(--mk-round, 44px) var(--mk-round, 44px) 0 0); translate: 0 var(--mk-lift, 0px); } to { clip-path: inset(0 0 0 0 round 0 0 0 0); translate: 0 0; } }
+    [data-mk-section] {
+      animation: mk-section auto linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry min(60%, 60vh);
+    }
+    @keyframes mk-drift { from { translate: 0 calc(var(--mk-drift, 6%) * -1); } to { translate: 0 var(--mk-drift, 6%); } }
+    [data-mk-parallax] {
+      scale: calc(1 + 0.022 * var(--mk-drift-n, 6));
+      animation: mk-drift auto linear both;
+      animation-timeline: view();
+    }
+  }
+
+  [data-mk-dragging] { scroll-snap-type: none !important; cursor: grabbing; user-select: none; }
+}
+
+/* A page snapshot has no background of its own, so give it the page colour. */
+::view-transition-old(.mk-page), ::view-transition-new(.mk-page) { background: var(--mk-paper, #fff); mix-blend-mode: normal; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+@media print { [data-mk-fx] { opacity: 1 !important; translate: none !important; clip-path: none !important; } }
+
+/* ---------- Triple G ---------- */
+:root {
+  --mk-accent: var(--color-sage);
+  --mk-on-accent: var(--color-night);
+  --mk-font: var(--font-display);
+  --mk-progress-z: 60;
+}
+/* The ring only shows over things you can use. */
+.mk-cursor[data-on="rest"] { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Dark sections open to full width once, then drop the clip entirely. */
+  [data-mk-fx="open"]:not([data-mk-in]) { clip-path: inset(0 3% 0 3% round 36px 36px 0 0); }
+  [data-mk-fx="open"][data-mk-in] { clip-path: inset(0 0 0 0 round 0 0 0 0); }
+
+  /* Menu jumps: the new section slides up over the old one. */
+  @keyframes jump-in { from { clip-path: inset(100% 0 0 0); translate: 0 12vh; } to { clip-path: inset(0 0 0 0); translate: 0 0; } }
+  @keyframes jump-out { to { translate: 0 -10vh; filter: brightness(0.6); } }
+  ::view-transition-old(root) { animation: jump-out 0.6s cubic-bezier(0.6, 0, 0.15, 1) both; mix-blend-mode: normal; }
+  ::view-transition-new(root) { animation: jump-in 0.6s cubic-bezier(0.6, 0, 0.15, 1) both; mix-blend-mode: normal; }
+  /* While a photo grows, the page behind it only fades. */
+  :root:has(.photo-viewer[open])::view-transition-old(root), :root:has(.photo-viewer[open])::view-transition-new(root) { animation: none; }
+
+  a.bg-sage-light:active, button:not(:disabled):active { scale: 0.96; }
+  @keyframes photo-swap { from { opacity: 0; scale: 1.05; } }
+  .photo-viewer-img { animation: photo-swap 0.45s var(--mk-ease); }
+}
+header.fixed { view-transition-name: site-header; }
+::view-transition-group(site-header) { z-index: 5; }
+
+/* Tile and viewer are the same 4:5 crop, so the photo never stretches. */
+::view-transition-group(job-photo) { z-index: 20; animation-duration: 0.5s; animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1); }
+
+.photo-viewer { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; place-items: center; touch-action: pan-y; }
+.photo-viewer[open] { display: grid; }
+.photo-viewer::backdrop { background: rgb(15 15 14 / 0.93); }
+.photo-viewer-body { width: min(92vw, calc((100svh - 9rem) * 0.8)); }
+.photo-viewer-frame { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 1.5rem; view-transition-name: job-photo; }
