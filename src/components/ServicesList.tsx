@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import PhotoReveal from "./PhotoReveal";
 import Reveal from "./Reveal";
 
@@ -15,9 +16,11 @@ export type ServiceItem = {
 };
 
 /**
- * Numbered editorial list. On large screens a single photo frame sits beside
- * the list and swaps to whichever row is hovered or focused. On phones each
- * row carries its own photo.
+ * Editorial list. On large screens a single photo frame stays beside the list
+ * and changes to whichever job is being read: scrolling moves it from row to
+ * row, and pointing at a row does the same. Each new photo is wiped over the
+ * last one on a timer, so it can never sit half open. On phones each row
+ * carries its own photo.
  */
 export default function ServicesList({
   services,
@@ -26,10 +29,33 @@ export default function ServicesList({
   services: ServiceItem[];
   seasonLabel: string;
 }) {
-  const [active, setActive] = useState(0);
+  const [{ active, last }, setShown] = useState({ active: 0, last: 0 });
+  const root = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLOListElement>(null);
+
+  const show = (i: number) =>
+    setShown((s) => (s.active === i ? s : { active: i, last: s.active }));
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 1024px)", () => {
+        const rows = Array.from(list.current?.children ?? []);
+        rows.forEach((row, i) => {
+          ScrollTrigger.create({
+            trigger: row,
+            start: "top 52%",
+            end: "bottom 52%",
+            onToggle: (self) => self.isActive && show(i),
+          });
+        });
+      });
+    },
+    { scope: root },
+  );
 
   return (
-    <div className="mt-14 grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
+    <div ref={root} className="mt-14 grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
       {/* Desktop photo frame. Every photo is stacked and cross-faded, so
           switching rows never waits on a network request. */}
       <div className="relative hidden lg:block">
@@ -37,11 +63,8 @@ export default function ServicesList({
           {services.map((service, i) => (
             <div
               key={service.image.src}
-              className="absolute inset-0 transition-[opacity,transform] duration-700 ease-[var(--ease-out-soft)] motion-reduce:transition-none"
-              style={{
-                opacity: i === active ? 1 : 0,
-                transform: i === active ? "scale(1)" : "scale(1.04)",
-              }}
+              className="service-photo absolute inset-0"
+              data-state={i === active ? "on" : i === last ? "last" : undefined}
               aria-hidden={i === active ? undefined : true}
             >
               <Image
@@ -57,7 +80,7 @@ export default function ServicesList({
         </div>
       </div>
 
-      <ol className="border-t border-moss/20">
+      <ol ref={list} className="border-t border-moss/20">
         {services.map((service, i) => (
           <Reveal
             key={service.title}
@@ -66,8 +89,9 @@ export default function ServicesList({
             className="border-b border-moss/20"
           >
             <div
-              onMouseEnter={() => setActive(i)}
-              className="py-7 sm:py-8"
+              onMouseEnter={() => show(i)}
+              data-reading={i === active ? "" : undefined}
+              className="service-row py-7 sm:py-8"
             >
 
               <div>

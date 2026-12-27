@@ -138,3 +138,17 @@ header.fixed { view-transition-name: site-header; }
 .photo-viewer::backdrop { background: rgb(15 15 14 / 0.93); }
 .photo-viewer-body { width: min(92vw, calc((100svh - 9rem) * 0.8)); }
 .photo-viewer-frame { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 1.5rem; view-transition-name: job-photo; }
+
+/* Services: the photo beside the list changes with the row being read. */
+.service-photo { opacity: 0; }
+.service-photo[data-state] { opacity: 1; }
+.service-photo[data-state="on"] { z-index: 1; }
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  @keyframes service-wipe { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes service-settle { from { scale: 1.14; } to { scale: 1; } }
+  .service-photo[data-state="on"] { animation: service-wipe 0.75s cubic-bezier(0.3, 0, 0.1, 1) both; }
+  .service-photo[data-state="on"] img { animation: service-settle 1.2s var(--mk-ease) both; }
+  .service-row { transition: opacity 0.4s, translate 0.6s var(--mk-ease); }
+  .service-row:not([data-reading]) { opacity: 0.76; }
+  .service-row[data-reading] { translate: 1rem 0; }
+}
