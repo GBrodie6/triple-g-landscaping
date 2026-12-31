@@ -9,11 +9,16 @@
 .mow-light { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; background: linear-gradient(rgba(255, 150, 60, 0) 24%, rgba(255, 160, 74, 0.9) 46%, #ff9a48); opacity: calc(0.5 - var(--day, 0) * 1.4); }
 .mow[data-live] .mow-dock { opacity: var(--dock, 1); transform: translateY(calc((1 - var(--dock, 1)) * 90px)); }
 .mow[data-away] .mow-dock { visibility: hidden; }
+/* Wider than tall: the photo with more yard on both sides, so the whole lawn fits. */
+@media (min-aspect-ratio: 1/1) {
+  .mow-scene { --from: 12; width: max(100vw, 122svh); transform: translate3d(-50%, 12svh, 0); }
+  .mow-scene img { background-image: var(--tiny-wide); }
+}
 .mow-word { position: absolute; left: 0; right: 0; top: calc(84px + 2svh); display: flex; justify-content: center; gap: 0.2em; color: #fff; font-size: min(13.4vw, 31svh); font-weight: 900; font-stretch: 62%; line-height: 0.86; letter-spacing: -0.025em; white-space: nowrap; }
 .mow[data-live] .mow-word { transform: translate3d(0, calc(var(--tilt, 0) * -70svh), 0); }
 .mow-word span { display: block; }
 .mow-word i { display: inline-block; font-style: normal; }
-.mow-dock { position: absolute; z-index: 2; left: 50%; bottom: 26px; translate: -50% 0; display: grid; grid-template-columns: minmax(0, 22rem) auto; align-items: center; gap: 6px 26px; padding: 16px 16px 16px 24px; border-radius: 26px; color: #fff; background: rgba(16, 26, 10, 0.5); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); box-shadow: inset 1.2px 1.2px 1px -0.6px rgba(255, 255, 255, 0.6), inset -1.2px -1.2px 1px -0.6px rgba(255, 255, 255, 0.5), inset 0 0 0 0.5px rgba(255, 255, 255, 0.16), 0 18px 50px rgba(8, 16, 4, 0.36); }
+.mow-dock { position: absolute; z-index: 2; left: 50%; bottom: 26px; translate: -50% 0; width: max-content; max-width: calc(100vw - 48px); display: grid; grid-template-columns: minmax(0, 22rem) auto; align-items: center; gap: 6px 26px; padding: 16px 16px 16px 24px; border-radius: 26px; color: #fff; background: rgba(16, 26, 10, 0.5); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); box-shadow: inset 1.2px 1.2px 1px -0.6px rgba(255, 255, 255, 0.6), inset -1.2px -1.2px 1px -0.6px rgba(255, 255, 255, 0.5), inset 0 0 0 0.5px rgba(255, 255, 255, 0.16), 0 18px 50px rgba(8, 16, 4, 0.36); }
 .mow-dock p { line-height: 1.4; }
 .mow-dock > div { grid-row: span 2; display: flex; gap: 8px; }
 .mow-dock > div a { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 1.5rem; border-radius: 18px; font-weight: 750; white-space: nowrap; transition: scale 0.3s cubic-bezier(0.3, 1.8, 0.5, 1), background-color 0.2s; }
@@ -29,7 +34,7 @@
   .mow-scene { --from: 20; transform: translate3d(-50%, 20svh, 0); }
   .mow-word { flex-direction: column; align-items: center; gap: 0; top: calc(76px + 1svh); font-size: 21.4vw; line-height: 0.84; }
   .mow-word span:first-child { font-size: 1.28em; }
-  .mow-dock { left: 10px; right: 10px; bottom: 88px; translate: none; grid-template-columns: 1fr; gap: 10px; padding: 14px; }
+  .mow-dock { left: 10px; right: 10px; bottom: 88px; translate: none; width: auto; max-width: none; grid-template-columns: 1fr; gap: 10px; padding: 14px; }
   .mow-dock p { font-size: 0.95rem; padding-inline: 4px; }
   .mow-dock > div { grid-row: auto; order: 3; }
   .mow-dock > div a { flex: 1; min-height: 52px; padding: 0 0.7rem; }

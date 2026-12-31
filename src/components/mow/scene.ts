@@ -9,8 +9,9 @@ import { buildMower } from "./mower";
  * and the grass stands up again.
  */
 
-/** The photo is 1500 by 1900; the canvas covers it from y = TOP down. */
-export const PHOTO = { w: 1500, h: 1900, top: 760 };
+/** The photo is 1500 by 1900; the canvas covers it from y = TOP down. Computers get
+    it with more yard on both sides, `side` pixels on each. */
+const PHOTO = { w: 1500, h: 1900, top: 760 };
 const LAWN_TOP = 900;
 /** Where the mowing stripes meet, the focal length, and the camera height. */
 const EYE = { x: 727, y: 612, f: 1500, h: 3.3 };
@@ -21,7 +22,7 @@ const TURN = LANE / 2;
 /** The deck sits this far ahead of the drive wheels the mower turns on. */
 const AHEAD = 0.62;
 const CELL = 0.05;
-const MAP = { x0: -7.6, x1: 5.2, z0: 3.5, z1: 17.6 };
+const MAP = { x0: -10.2, x1: 5.2, z0: 3.5, z1: 17.6 };
 
 /** `x` and `z` are the middle of the drive axle. `a` is the heading: 0 is away. */
 type Spot = { x: number; z: number; a: number; turn: number; on: boolean };
@@ -32,9 +33,10 @@ const toPhoto = (x: number, z: number) => ({ x: EYE.x + (EYE.f * x) / z, y: EYE.
  * The whole job, the way it is done on site. Once round the edge with the chute
  * facing in, then stripes up and down inside it, each a little over the last.
  * At the end of a stripe the mower runs onto the cut edge and turns there on its
- * inside wheel. Last, the blades go off and it leaves by the road.
+ * inside wheel. Last, the blades go off and it leaves by the road. Where more of
+ * the yard shows, there are two more stripes on the left.
  */
-function route() {
+function route(wide: boolean) {
   const step = 0.04;
   const out: Spot[] = [];
   const near = 4.82;
@@ -55,7 +57,10 @@ function route() {
     }
   };
   path([
-    [4.9, 4.575], [1, 4.575], [-3, 4.575], [-3.6, 4.62], [-4.15, 5], [-4.4, 6], [-4.4, 9], [-4.35, 11], [-4.05, 12.6], [-3.45, 14.2],
+    [4.9, 4.575], [1, 4.575], [-3, 4.575],
+    ...(wide
+      ? [[-5.6, 4.575], [-6.2, 4.62], [-6.75, 5], [-7, 6], [-7, 8.6], [-6.8, 10], [-6.1, 11.6], [-4.9, 12.9], [-3.7, 14.2]]
+      : [[-3.6, 4.62], [-4.15, 5], [-4.4, 6], [-4.4, 9], [-4.35, 11], [-4.05, 12.6], [-3.45, 14.2]]),
     [-2.7, 15.3], [-1.6, 15.8], [0.7, 15.8], [1.45, 15.35], [1.95, 14.2], [2.45, 12.6], [3.05, 10.2], [3.45, 8.4], [FIRST, 6.9], [FIRST, 5.8], [FIRST, near],
   ]);
   round(FIRST, near, false);
@@ -66,8 +71,15 @@ function route() {
   round(lane(3), far, true);
   path([[lane(4), far], [lane(4), near]]);
   round(lane(4), near, false);
-  path([[lane(5), near], [lane(5), 9], [lane(5), 13.6]]);
-  path([[lane(5), 13.6], [-2.75, 15], [-1.8, 16.7], [0.2, 17.8], [3, 18.1], [11, 18.1]], false);
+  if (wide) {
+    path([[lane(5), near], [lane(5), 12.6]]);
+    round(lane(5), 12.6, true);
+    path([[lane(6), 12.6], [lane(6), near]]);
+    round(lane(6), near, false);
+    path([[lane(7), near], [lane(7), 9], [lane(7), 10.9]]);
+    path([[lane(7), 10.9], [-5, 12.4], [-3.7, 14]], false);
+  } else path([[lane(5), near], [lane(5), 9], [lane(5), 13.6]]);
+  path([wide ? [-3.7, 14] : [lane(5), 13.6], [-2.75, 15], [-1.8, 16.7], [0.2, 17.8], [3, 18.1], [11, 18.1]], false);
 
   // Headings, and how hard it is turning, from the line itself.
   const n = out.length;
@@ -108,7 +120,8 @@ export type Mow = {
   size: (w: number, dpr: number) => void; /** Draws one moment and says how far away the mower is. */
   draw: (far: number, day: number) => number; dispose: () => void };
 
-export async function mowScene(canvas: HTMLCanvasElement, src: string, light: boolean): Promise<Mow> {
+export async function mowScene(canvas: HTMLCanvasElement, src: string, light: boolean, side: number): Promise<Mow> {
+  const span = PHOTO.w + side * 2;
   const img = new Image();
   img.src = src;
   await img.decode();
@@ -122,12 +135,12 @@ export async function mowScene(canvas: HTMLCanvasElement, src: string, light: bo
   const px = sg.getImageData(0, 0, 600, 400).data;
   const look = (x: number, z: number) => {
     const p = toPhoto(x, z);
-    const u = Math.round((p.x / PHOTO.w) * 600);
+    const u = Math.round(((p.x + side) / span) * 600);
     const v = Math.round(((p.y - LAWN_TOP) / (PHOTO.h - LAWN_TOP)) * 400);
     if (u < 0 || u > 599 || v < 0 || v > 399) return -1;
     return (v * 600 + u) * 4;
   };
-  const { spots, step } = route();
+  const { spots, step } = route(side > 0);
   const total = (spots.length - 1) * step;
 
   /* ---- when each bit of ground is cut ---- */
@@ -146,6 +159,10 @@ export async function mowScene(canvas: HTMLCanvasElement, src: string, light: bo
       if (cut[k] < 0) cut[k] = i * step;
     }
   });
+  // The strip along the bottom of the picture goes with the first pass, not with
+  // the turns that come later.
+  const low = Math.round((4 - MAP.z0) / CELL);
+  for (let r = 0; r < low; r++) cut.copyWithin(r * cols, low * cols, (low + 1) * cols);
   // Edges the deck never reaches go with the grass next to them.
   let open: number[] = [];
   for (let k = 0; k < cut.length; k++) if (cut[k] >= 0) open.push(k);
@@ -180,7 +197,7 @@ export async function mowScene(canvas: HTMLCanvasElement, src: string, light: bo
   const cam = new THREE.PerspectiveCamera();
   const n = 0.5;
   const k = n / EYE.f;
-  cam.projectionMatrix.makePerspective(-EYE.x * k, (PHOTO.w - EYE.x) * k, (EYE.y - PHOTO.top) * k, (EYE.y - PHOTO.h) * k, n, 40);
+  cam.projectionMatrix.makePerspective((-side - EYE.x) * k, (PHOTO.w + side - EYE.x) * k, (EYE.y - PHOTO.top) * k, (EYE.y - PHOTO.h) * k, n, 40);
   cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
   cam.position.set(0, EYE.h, 0);
   cam.updateMatrixWorld();
@@ -209,11 +226,11 @@ export async function mowScene(canvas: HTMLCanvasElement, src: string, light: bo
         uniform sampler2D uPhoto, uCut; uniform float uFar; varying vec2 v;
         ${NOISE}
         void main() {
-          vec2 p = vec2(v.x * ${PHOTO.w}.0, mix(${PHOTO.h}.0, ${PHOTO.top}.0, v.y));
+          vec2 p = vec2(v.x * ${span}.0 - ${side}.0, mix(${PHOTO.h}.0, ${PHOTO.top}.0, v.y));
           if (p.y < ${LAWN_TOP}.0) discard;
           float z = ${(EYE.f * EYE.h).toFixed(1)} / (p.y - ${EYE.y}.0);
           float x = (p.x - ${EYE.x}.0) * z / ${EYE.f}.0;
-          vec4 c = texture2D(uPhoto, vec2(p.x / ${PHOTO.w}.0, 1.0 - (p.y - ${LAWN_TOP}.0) / ${PHOTO.h - LAWN_TOP}.0));
+          vec4 c = texture2D(uPhoto, vec2(v.x, 1.0 - (p.y - ${LAWN_TOP}.0) / ${PHOTO.h - LAWN_TOP}.0));
           float at = texture2D(uCut, vec2((x - ${MAP.x0.toFixed(2)}) / ${(MAP.x1 - MAP.x0).toFixed(2)}, (z - ${MAP.z0.toFixed(2)}) / ${(MAP.z1 - MAP.z0).toFixed(2)})).r;
           float tall = smoothstep(-0.02, 0.05, at - uFar);
           // Uncut ground is in the shade of its own long grass.
@@ -236,7 +253,7 @@ export async function mowScene(canvas: HTMLCanvasElement, src: string, light: bo
   scene.add(flat);
 
   /* ---- blades: planted evenly across the picture, thicker far away ---- */
-  const want = light ? 56000 : 120000;
+  const want = light ? 56000 : side ? 170000 : 120000;
   const at = new Float32Array(want * 4);
   const tint = new Float32Array(want * 3);
   let count = 0;
@@ -245,9 +262,9 @@ export async function mowScene(canvas: HTMLCanvasElement, src: string, light: bo
   for (let tries = 0; count < want && tries < want * 4; tries++) {
     const y = LAWN_TOP + 4 + (PHOTO.h + 90 - LAWN_TOP) * rnd() ** 1.45;
     const z = (EYE.f * EYE.h) / (y - EYE.y);
-    const x = ((rnd() * (PHOTO.w + 60) - 30 - EYE.x) * z) / EYE.f;
+    const x = ((rnd() * (span + 60) - 30 - side - EYE.x) * z) / EYE.f;
     let i = look(x, z);
-    if (i < 0) i = look(Math.max(-EYE.x + 4, Math.min(PHOTO.w - EYE.x - 4, (x * EYE.f) / z)) * z / EYE.f, Math.max(z, (EYE.f * EYE.h) / (PHOTO.h - 6 - EYE.y)));
+    if (i < 0) i = look(Math.max(-side - EYE.x + 4, Math.min(PHOTO.w + side - EYE.x - 4, (x * EYE.f) / z)) * z / EYE.f, Math.max(z, (EYE.f * EYE.h) / (PHOTO.h - 6 - EYE.y)));
     if (i < 0 || px[i + 3] < 150) continue;
     at.set([x, z, cutAt(x, z), rnd()], count * 4);
     const b = 0.82 + rnd() * 0.42;
@@ -281,7 +298,7 @@ export async function mowScene(canvas: HTMLCanvasElement, src: string, light: bo
           float standing = 1.0 - smoothstep(0.0, 0.05, age);
           float stub = (0.018 + 0.014 * r2) * (1.0 - smoothstep(1.2, 5.0, age));
           float h = mix(stub, tall, standing);
-          float w = 0.0043 * (0.7 + 0.7 * r3) * (1.0 + aAt.y * 0.1) * (0.25 + 0.75 * step(0.004, h));
+          float w = ${side ? 0.0056 : 0.0043} * (0.7 + 0.7 * r3) * (1.0 + aAt.y * 0.1) * (0.25 + 0.75 * step(0.004, h));
           // Where this blade is, seen from the driver's seat.
           vec2 d = aAt.xy - uAt.xy;
           vec2 ahead = uAt.zw; vec2 side = vec2(uAt.w, -uAt.z);
@@ -465,7 +482,7 @@ export async function mowScene(canvas: HTMLCanvasElement, src: string, light: bo
     pace,
     size: (w, dpr) => {
       gl.setPixelRatio(dpr);
-      gl.setSize(w, (w * (PHOTO.h - PHOTO.top)) / PHOTO.w, false);
+      gl.setSize(w, (w * (PHOTO.h - PHOTO.top)) / span, false);
     },
     draw,
     dispose: () => {
