@@ -100,41 +100,41 @@ export default function Contact() {
               </a>
             </div>
 
-            <dl className="mt-8 space-y-7">
+            <div className="mt-8 space-y-7">
               <div className="flex gap-4">
                 <MailIcon className="mt-0.5 size-5 shrink-0 text-sage-light" />
                 <div>
-                  <dt className={darkLabelClass}>Email</dt>
-                  <dd className="mt-1.5">
+                  <h3 className={darkLabelClass}>Email</h3>
+                  <div className="mt-1.5">
                     <a
                       href={`mailto:${site.email}`}
                       className="text-lg break-all text-stone-light underline decoration-sage/50 underline-offset-4 transition-colors hover:decoration-sage"
                     >
                       {site.email}
                     </a>
-                  </dd>
+                  </div>
                 </div>
               </div>
 
               <div className="flex gap-4">
                 <PinIcon className="mt-0.5 size-5 shrink-0 text-sage-light" />
                 <div>
-                  <dt className={darkLabelClass}>Service area</dt>
-                  <dd className="mt-1.5 leading-relaxed text-stone/80">
+                  <h3 className={darkLabelClass}>Service area</h3>
+                  <div className="mt-1.5 leading-relaxed text-stone/80">
                     {site.city}, {site.state} and nearby shoreline towns:{" "}
                     {site.serviceArea
                       .filter((town) => town !== site.city)
                       .join(", ")}
                     .
-                  </dd>
+                  </div>
                 </div>
               </div>
 
               <div className="flex gap-4">
                 <ClockIcon className="mt-0.5 size-5 shrink-0 text-sage-light" />
                 <div>
-                  <dt className={darkLabelClass}>Hours</dt>
-                  <dd className="mt-1.5 space-y-1 text-stone/80">
+                  <h3 className={darkLabelClass}>Hours</h3>
+                  <div className="mt-1.5 space-y-1 text-stone/80">
                     {site.hours.map((row) => (
                       <span key={row.days} className="flex flex-wrap gap-x-2">
                         <span className="font-semibold text-stone-light">
@@ -143,10 +143,10 @@ export default function Contact() {
                         <span>{row.time}</span>
                       </span>
                     ))}
-                  </dd>
+                  </div>
                 </div>
               </div>
-            </dl>
+            </div>
 
             <p className="mt-9 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-stone/15 pt-6 text-sm text-stone/75">
               <Stars size={15} className="text-sage-light" />
@@ -166,7 +166,7 @@ export default function Contact() {
               <h3 className="text-xl text-moss-dark sm:text-2xl">
                 Or send a quote request
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-moss/70">
+              <p className="mt-2 text-sm leading-relaxed text-moss/85">
                 This opens your email app with the details filled in, addressed to
                 us.
               </p>
@@ -278,7 +278,7 @@ export default function Contact() {
               <p
                 role="status"
                 aria-live="polite"
-                className="mt-3 min-h-[1.25rem] text-center text-sm text-moss/70"
+                className="mt-3 min-h-[1.25rem] text-center text-sm text-moss/85"
               >
                 {sent
                   ? `Your email app should be open now. If nothing happened, email ${site.email} or just call.`
