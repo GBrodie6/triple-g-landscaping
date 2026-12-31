@@ -63,6 +63,20 @@
 .glass-orb .glass-plate::after { --edge: rgba(255, 255, 255, 0.75); --edge-soft: rgba(255, 255, 255, 0.24); }
 .glass-dock :focus-visible { outline: 3px solid currentColor; outline-offset: -4px; }
 
+.glass-nav[data-held] { z-index: 2; }
+/* A drop on its way to the round button: the button leans in, swells when the
+   drop is over it, and sends out a ring when it is let go there. */
+.glass-orb { translate: calc(var(--near, 0) * -9px) 0; touch-action: pan-y; transition: translate 0.12s, scale 0.35s cubic-bezier(0.3, 1.9, 0.45, 1); }
+.glass-orb[data-under] { scale: 1.1; }
+.glass-orb[data-under] > :not(.glass-plate) { scale: 1.16; }
+.glass-orb::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; opacity: 0; box-shadow: 0 0 0 3px var(--g-tint), inset 0 0 0 1px rgba(255, 255, 255, 0.7); }
+@media (prefers-reduced-motion: no-preference) {
+  .glass-orb[data-took] { animation: orb-took 0.62s cubic-bezier(0.3, 1.2, 0.5, 1); }
+  .glass-orb[data-took]::after { animation: orb-ring 0.62s ease-out; }
+  @keyframes orb-took { 0% { scale: 1.1; } 22% { scale: 1.3 1.2; } 48% { scale: 0.9 0.94; } 72% { scale: 1.06; } 100% { scale: 1; } }
+  @keyframes orb-ring { from { opacity: 0.9; scale: 1; } to { opacity: 0; scale: 1.85; } }
+}
+
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass-dock { --fill: #fff !important; color: var(--g-ink) !important; } }
 @media (prefers-reduced-transparency: reduce) { .glass-dock { --fill: #fff !important; color: var(--g-ink) !important; } .glass-dock .glass-nav [aria-current] { color: var(--g-on) !important; } .glass-plate { -webkit-backdrop-filter: none; backdrop-filter: none; } }
 @media (prefers-contrast: more) { .glass-dock { --fill: #fff !important; --line: #000 !important; color: var(--g-ink) !important; } .glass-dock .glass-nav [aria-current] { color: var(--g-on) !important; } }

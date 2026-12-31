@@ -24,8 +24,10 @@ function behind(bar, x, y) {
 }
 
 /**
- * The lens stretches as it travels, and swells and turns clear under a finger. Slide along the bar and let go to open the tab under
- * it; a plain tap is left alone. Icons turn white over dark parts of the page.
+ * The lens stretches as it travels, and swells and turns clear under a finger.
+ * Slide along the bar and let go to open the tab under it. Slide off the end and
+ * the lens pinches off like a drop and is taken in by the round button. A plain
+ * tap is left alone. Icons turn white over dark parts of the page.
  * The tab you are on comes from data-at (-1 for none).
  * @param {HTMLElement} bar
  * @returns {() => void}
@@ -37,6 +39,9 @@ export function glassBar(bar) {
   const lens = bar.querySelector(".glass-lens");
   const tabs = [...bar.querySelectorAll(":scope > :is(a, button)")];
   const last = tabs.length - 1;
+  const orb = host.querySelector(".glass-orb");
+  // Places the lens can be: every tab, then the round button.
+  const spots = orb ? [...tabs, orb] : tabs;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
 
   /* ---- light or dark glass ---- */
@@ -67,7 +72,17 @@ export function glassBar(bar) {
   let x = Math.max(0, home());
   let held = false;
   let run = null;
-  const put = (at, sx = 1, sy = 1) => `translate3d(${(at * 100).toFixed(2)}%, 0, 0) scale(${sx}, ${sy})`;
+  const put = (at, sx = 1, sy = 1) => {
+    if (at <= last) return `translate3d(${(at * 100).toFixed(2)}%, 0, 0) scale(${sx}, ${sy})`;
+    // Between the bar and the button: longest halfway, a circle at the end.
+    const k = Math.min(1, at - last);
+    const w = lens.offsetWidth;
+    const a = last * w;
+    const b = orb.getBoundingClientRect().left + orb.offsetWidth / 2 - bar.getBoundingClientRect().left - lens.offsetLeft - w / 2;
+    const pull = Math.sin(Math.PI * k);
+    const fit = (orb.offsetWidth + 12) / w;
+    return `translate3d(${(a + (b - a) * k).toFixed(1)}px, 0, 0) scale(${(sx + (fit - sx) * k + pull * 0.22).toFixed(3)}, ${(sy + (1.36 - sy) * k - pull * 0.34).toFixed(3)})`;
+  };
   const glide = (to) => {
     const from = x;
     x = to;
@@ -102,19 +117,38 @@ export function glassBar(bar) {
   const under = (cx) => {
     const a = tabs[0].getBoundingClientRect();
     const z = tabs[last].getBoundingClientRect();
+    const end = z.left + z.width / 2;
+    if (orb && cx > end) {
+      const o = orb.getBoundingClientRect();
+      return last + Math.min(1, (cx - end) / (o.left + o.width / 2 - end));
+    }
     return Math.max(0, Math.min(last, ((cx - a.left - a.width / 2) / (z.left - a.left)) * last));
   };
-  const mark = (n) => tabs.forEach((t, i) => t.toggleAttribute("data-under", i === n));
+  const mark = (n) => spots.forEach((t, i) => t.toggleAttribute("data-under", i === n));
   const drop = (to) => {
     from = null;
     if (!held) return;
     held = false;
     bar.removeAttribute("data-held");
     mark(-1);
+    host.style.removeProperty("--near");
+    if (to > last) {
+      // Taken in: the button swells and a ring runs out from it.
+      orb.removeAttribute("data-took");
+      void orb.offsetWidth;
+      orb.setAttribute("data-took", "");
+      run?.cancel();
+      x = Math.max(0, home());
+      if (!still.matches) lens.animate([{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }], { duration: 700 });
+      lens.style.transform = put(x);
+      return;
+    }
     glide(typeof to === "number" ? to : Math.max(0, home()));
   };
-  bar.addEventListener("pointerdown", (e) => { if (e.button === 0) from = { x: e.clientX, id: e.pointerId }; }, { signal });
-  bar.addEventListener("pointermove", (e) => {
+  const down = (e) => { if (e.button === 0) from = { x: e.clientX, id: e.pointerId }; };
+  bar.addEventListener("pointerdown", down, { signal });
+  orb?.addEventListener("pointerdown", down, { signal });
+  const move = (e) => {
     if (!from || e.pointerId !== from.id) return;
     if (!held) {
       if (Math.abs(e.clientX - from.x) < 8) return;
@@ -125,15 +159,22 @@ export function glassBar(bar) {
     }
     x = under(e.clientX);
     lens.style.transform = put(x, 1.13, 1.19);
+    // The button leans toward a drop that is on its way.
+    host.style.setProperty("--near", x > last ? Math.sin(Math.PI * Math.min(1, (x - last) * 1.15)).toFixed(3) : "0");
     mark(Math.round(x));
-  }, { signal });
+  };
+  bar.addEventListener("pointermove", move, { signal });
+  orb?.addEventListener("pointermove", (e) => { if (!held) move(e); }, { signal });
+  orb?.addEventListener("pointerup", () => { if (!held) from = null; }, { signal });
+  orb?.addEventListener("pointercancel", () => { if (!held) from = null; }, { signal });
   bar.addEventListener("pointerup", (e) => {
     const n = held ? Math.round(under(e.clientX)) : -1;
     drop(n);
     if (n < 0) return;
     ended = performance.now();
     // The lens lands first, then the page opens.
-    requestAnimationFrame(() => tabs[n].click());
+    if (n > last) orb.click();
+    else requestAnimationFrame(() => tabs[n].click());
     // If that tab did not open a page, the lens goes home.
     window.setTimeout(settle, 700);
   }, { signal });
@@ -150,7 +191,7 @@ export function glassBar(bar) {
     glide(n);
     window.setTimeout(() => { if (home() !== x) settle(); }, 1500);
   }, { signal });
-  bar.addEventListener("dragstart", (e) => e.preventDefault(), { signal });
+  host.addEventListener("dragstart", (e) => e.preventDefault(), { signal });
 
   return () => { ctrl.abort(); mo.disconnect(); window.clearTimeout(timer); run?.cancel(); };
 }
