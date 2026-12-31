@@ -21,7 +21,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h2 className="font-display text-xs font-bold tracking-[0.16em] text-sage-light uppercase">
+            <h2 className="font-display text-base font-bold text-sage-light">
               Contact
             </h2>
             <ul className="mt-4 space-y-2.5 text-sm">
@@ -53,7 +53,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h2 className="font-display text-xs font-bold tracking-[0.16em] text-sage-light uppercase">
+            <h2 className="font-display text-base font-bold text-sage-light">
               Service area
             </h2>
             <p className="mt-4 text-sm leading-relaxed">
@@ -62,7 +62,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h2 className="font-display text-xs font-bold tracking-[0.16em] text-sage-light uppercase">
+            <h2 className="font-display text-base font-bold text-sage-light">
               Hours
             </h2>
             <ul className="mt-4 space-y-2.5 text-sm">
@@ -81,7 +81,7 @@ export default function Footer() {
             &copy; {new Date().getFullYear()} {site.name}. All rights reserved.
           </p>
           <p>
-            {site.city}, {site.state} ·{" "}
+            {site.city}, {site.state},{" "}
             <a href={site.googleUrl} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:text-sage-light hover:underline">
               {site.rating.toFixed(1)} stars on Google
             </a>

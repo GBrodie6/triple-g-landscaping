@@ -1,0 +1,75 @@
+/* Phone tab bar as Liquid Glass: a clear capsule with a round button beside it.
+   --g-ink is the icon colour on light pages, --g-on the tab you are on, --g-tint
+   the button. .glass-plate is the glass itself; it never moves or resizes. */
+.glass-dock { display: none; }
+@media (max-width: 768px) {
+  .glass-dock {
+    display: flex; align-items: center; gap: 8px; position: fixed; z-index: 100; left: 0; right: 0; bottom: 14px; margin-inline: auto;
+    width: min(430px, calc(100% - 28px)); padding: 0; border: 0; background: none; color: var(--g-ink); pointer-events: none;
+    --fill: rgba(255, 255, 255, 0.56); --edge: rgba(255, 255, 255, 0.95); --edge-soft: rgba(255, 255, 255, 0.5); --line: rgba(0, 0, 0, 0.07);
+  }
+  .glass-dock[data-dark] { color: #fff; --fill: rgba(40, 52, 46, 0.34); --edge: rgba(255, 255, 255, 0.5); --edge-soft: rgba(255, 255, 255, 0.14); --line: rgba(0, 0, 0, 0.22); }
+  /* Clear of the home indicator when Safari's own bar is hidden. */
+  @supports (padding: env(safe-area-inset-bottom)) { .glass-dock { bottom: max(14px, calc(env(safe-area-inset-bottom) - 8px)); } }
+}
+.glass-nav {
+  position: relative; flex: 1; min-width: 0; display: flex; height: 62px; padding: 4px; border-radius: 31px; pointer-events: auto;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.glass-plate {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background-color: var(--fill); transform: translateZ(0);
+  -webkit-backdrop-filter: blur(9px) saturate(1.8); backdrop-filter: blur(9px) saturate(1.8);
+  box-shadow: 0 0 0 0.5px var(--line), 0 10px 30px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06); transition: background-color 0.35s;
+}
+/* Light caught in the edge: bright at the top left and bottom right, almost
+   nothing between, and a soft glow just inside. No outline. */
+.glass-plate::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; transition: box-shadow 0.35s;
+  box-shadow: inset 1.2px 1.2px 0.8px -0.6px var(--edge), inset -1.2px -1.2px 0.8px -0.6px var(--edge), inset 0 0 0 0.5px var(--edge-soft), inset 0 3px 7px -3px var(--edge-soft), inset 0 -5px 9px -5px var(--edge-soft);
+}
+.glass-nav > :is(a, button), .glass-orb {
+  position: relative; display: grid; place-content: center; justify-items: center; min-width: 0; margin: 0; border: 0; padding: 0; background: none; color: inherit;
+  font-family: inherit; font-weight: 600; font-size: 0.66rem; line-height: 1.1; letter-spacing: 0; text-decoration: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; -webkit-user-drag: none; transition: color 0.3s;
+}
+.glass-nav > :is(a, button) { flex: 1 1 0; gap: 3px; border-radius: 27px; }
+.glass-dock svg { width: 24px; height: 24px; stroke-width: 1.9; transition: scale 0.35s cubic-bezier(0.3, 1.7, 0.5, 1); }
+.glass-nav [aria-current] { color: var(--g-on); }
+.glass-nav [aria-current] svg { stroke-width: 2.4; }
+.glass-dock[data-dark] .glass-nav [aria-current] { color: #fff; }
+.glass-nav > :is(a, button):active svg, .glass-orb:active svg { scale: 0.86; }
+
+/* The lens. At rest a faint pill; under a finger it lifts, larger than the
+   bar, and its fill clears so the icons show through like glass. */
+.glass-lens { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--tabs)); border-radius: 27px; pointer-events: none; will-change: transform; }
+.glass-lens::before, .glass-lens::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.glass-lens::before { background: rgba(0, 0, 0, 0.075); transition: opacity 0.16s; }
+.glass-dock[data-dark] .glass-lens::before { background: rgba(255, 255, 255, 0.17); }
+.glass-lens::after {
+  opacity: 0; transition: opacity 0.16s; background: linear-gradient(160deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.08) 45%, rgba(255, 255, 255, 0.3));
+  box-shadow: inset 1.5px 1.5px 1px -0.5px #fff, inset -1.5px -1.5px 1px -0.5px rgba(255, 255, 255, 0.9), inset 0 0 7px rgba(255, 255, 255, 0.5), inset 3px 0 6px -4px rgba(90, 160, 255, 0.5), inset -3px 0 6px -4px rgba(255, 150, 90, 0.5), 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+.glass-nav[data-held] .glass-lens::before { opacity: 0; }
+.glass-nav[data-held] .glass-lens::after { opacity: 1; }
+.glass-nav[data-none]:not([data-held]) .glass-lens { opacity: 0; }
+.glass-nav > [data-under] { color: var(--g-on); }
+.glass-dock[data-dark] .glass-nav > [data-under] { color: #fff; }
+.glass-nav > [data-under] svg { scale: 1.16; }
+
+/* The round button beside the bar: the same glass, tinted. */
+.glass-orb { flex: none; width: 62px; height: 62px; border-radius: 50%; color: var(--g-on-tint, #fff); pointer-events: auto; }
+.glass-orb .glass-plate { background-color: var(--g-tint); }
+.glass-orb svg { position: relative; width: 27px; height: 27px; stroke-width: 2.2; }
+.glass-orb .glass-plate::after { --edge: rgba(255, 255, 255, 0.75); --edge-soft: rgba(255, 255, 255, 0.24); }
+.glass-dock :focus-visible { outline: 3px solid currentColor; outline-offset: -4px; }
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass-dock { --fill: #fff !important; color: var(--g-ink) !important; } }
+@media (prefers-reduced-transparency: reduce) { .glass-dock { --fill: #fff !important; color: var(--g-ink) !important; } .glass-dock .glass-nav [aria-current] { color: var(--g-on) !important; } .glass-plate { -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (prefers-contrast: more) { .glass-dock { --fill: #fff !important; --line: #000 !important; color: var(--g-ink) !important; } .glass-dock .glass-nav [aria-current] { color: var(--g-on) !important; } }
+@media (prefers-reduced-motion: reduce) { .glass-dock * { transition: none !important; } }
+
+/* ---------- Triple G ---------- */
+@media (max-width: 768px) {
+  .glass-dock { --g-ink: var(--color-moss-dark); --g-on: #3d6b1f; --g-tint: rgba(61, 107, 31, 0.9); z-index: 45; font-family: var(--font-display); }
+  html { scroll-padding-bottom: 96px; }
+}

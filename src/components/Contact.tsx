@@ -22,11 +22,11 @@ const fieldClass =
 
 /** Labels inside the cream form card. */
 const labelClass =
-  "font-display text-xs font-bold tracking-[0.12em] text-moss/70 uppercase";
+  "font-display text-sm font-bold text-moss/80";
 
 /** Same labels on the dark moss background, where the above has no contrast. */
 const darkLabelClass =
-  "font-display text-xs font-bold tracking-[0.12em] text-sage-light uppercase";
+  "font-display text-sm font-bold text-sage-light";
 
 export default function Contact() {
   const [sent, setSent] = useState(false);
@@ -72,9 +72,8 @@ export default function Contact() {
     >
       <div className="container-x">
         <Reveal className="max-w-2xl">
-          <p className="eyebrow text-sage-light">Get a free quote</p>
-          <h2 className="mt-3 text-[clamp(2rem,5.4vw,3.25rem)] text-stone-light">
-            Call, text, or email us.
+          <h2 className="tg-title text-stone-light">
+            Get a free quote
           </h2>
           <p className="mt-5 text-lg leading-relaxed text-stone/75">
             The fastest way to get a quote. Tell us your address and what you want
@@ -268,7 +267,12 @@ export default function Contact() {
                 type="submit"
                 className="mt-6 w-full rounded-xl bg-moss px-6 py-4 font-display text-base font-extrabold tracking-[-0.01em] text-stone-light transition-colors hover:bg-moss-dark"
               >
-                Send quote request
+                {sent ? (
+                  <svg className="sent-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M4.5 12.5l5 5 10-11" />
+                  </svg>
+                ) : null}
+                {sent ? "Opened in your email" : "Send quote request"}
               </button>
 
               <p

@@ -113,7 +113,7 @@ export default function Header() {
 
           <a
             href={`tel:${site.phoneHref}`}
-            className={`inline-flex items-center gap-2 rounded-full px-4 py-3 font-display text-sm font-bold transition-colors sm:hidden ${callTone}`}
+            className={`hidden items-center gap-2 rounded-full px-4 py-3 font-display text-sm font-bold transition-colors ${callTone}`}
           >
             <PhoneIcon className="size-4" />
             Call
@@ -131,29 +131,7 @@ export default function Header() {
             }`}
           >
             <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              {open ? (
-                <>
-                  <path d="M5 5l14 14" />
-                  <path d="M19 5L5 19" />
-                </>
-              ) : (
-                <>
-                  <path d="M3.5 7h17" />
-                  <path d="M3.5 12h17" />
-                  <path d="M3.5 17h17" />
-                </>
-              )}
-            </svg>
+            <span className="burger" data-open={open || undefined} aria-hidden="true"><i /><i /></span>
           </button>
         </div>
       </div>
@@ -161,7 +139,7 @@ export default function Header() {
       <div
         id="mobile-nav"
         hidden={!open}
-        className="border-t border-moss/12 bg-stone/98 backdrop-blur-md lg:hidden"
+        className="nav-sheet absolute inset-x-0 top-full border-t border-moss/12 bg-stone lg:hidden"
       >
         <nav aria-label="Mobile" className="container-x flex flex-col py-3">
           {navLinks.map((link) => (

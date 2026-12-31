@@ -12,6 +12,9 @@ const points = [
   "Well trusted",
 ];
 
+const CLAIM =
+  "We provide reliable lawn care and landscaping services to homeowners in Madison and surrounding areas.".split(" ");
+
 export default function Equipment() {
   return (
     <section data-surface="dark" className="relative bg-moss-dark text-stone">
@@ -40,12 +43,15 @@ export default function Equipment() {
           <Reveal>
             {/* The section runs without a display headline, so the label
                 carries the heading semantics. */}
-            <h2 className="eyebrow" style={{ color: "var(--accent)" }}>
+            <h2 className="tg-title text-stone-light">
               Reliability
             </h2>
-            <p className="mt-6 font-display text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.12] font-extrabold tracking-[-0.03em] text-stone-light">
-              We provide reliable lawn care and landscaping services to homeowners
-              in Madison and surrounding areas.
+            <p className="tg-read mt-6 font-display text-[clamp(1.6rem,2.9vw,2.4rem)] leading-[1.15] font-extrabold tracking-[-0.02em]">
+              {CLAIM.map((w, i) => (
+                <span key={i} style={{ "--i": i / CLAIM.length } as React.CSSProperties}>
+                  {w}{" "}
+                </span>
+              ))}
             </p>
           </Reveal>
 

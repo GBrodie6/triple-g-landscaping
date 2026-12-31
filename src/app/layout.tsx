@@ -1,30 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Instrument_Serif, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import { site, siteUrl } from "@/lib/site";
 import MotionLayer from "@/components/motion/MotionLayer";
 import "./globals.css";
 import "./motion.css";
+import "./page.css";
 
-const archivo = Archivo({
-  subsets: ["latin"],
-  // Variable font with the width axis, so the hero wordmark can run expanded.
-  axes: ["wdth"],
+// One family. The width axis lets headings run wide and labels run narrow.
+const archivo = localFont({
+  src: "../fonts/archivo.woff2",
+  weight: "100 900",
   variable: "--font-archivo",
   display: "swap",
-});
-
-const serif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-serif",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
 });
 
 const description =
@@ -133,7 +121,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${archivo.variable} ${inter.variable} ${serif.variable}`}>
+    <html lang="en" className={archivo.variable}>
       <body>
         <a href="#main" className="skip-link">
           Skip to main content

@@ -100,7 +100,7 @@ export default function ServicesList({
                     {service.title}
                   </h3>
                   {service.inSeason && (
-                    <span className="rounded-full bg-moss-dark px-3 py-1 font-display text-[0.7rem] font-bold tracking-[0.12em] text-[color:var(--accent)] uppercase">
+                    <span className="rounded-full bg-moss-dark px-3 py-1 font-display text-[0.85rem] font-bold text-[color:var(--accent)]">
                       Booking now for {seasonLabel.toLowerCase()}
                     </span>
                   )}

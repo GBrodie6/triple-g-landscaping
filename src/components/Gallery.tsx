@@ -69,9 +69,8 @@ export default function Gallery() {
     <section id="gallery" className="overflow-hidden bg-stone py-20 sm:py-28">
       <div className="container-x">
         <Reveal className="max-w-3xl">
-          <p className="eyebrow text-ink">Our work</p>
-          <h2 className="mt-3 text-[clamp(2rem,5.4vw,3.75rem)] text-moss-dark">
-            Recent work around Madison and the shoreline.
+          <h2 className="tg-title text-moss-dark">
+            Recent work around Madison and the shoreline
           </h2>
         </Reveal>
       </div>

@@ -1,0 +1,118 @@
+/* ---------- Hero: the lawn gets mowed as you scroll ---------- */
+.mow { position: relative; height: 380vh; background: #69adff; }
+.mow-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; background: linear-gradient(#4f93ef, #65a1f9 30%, #8cc2ff 62%); }
+.mow-scene { --from: 7; position: absolute; left: 50%; top: 0; width: max(100vw, 93svh); transform: translate3d(-50%, 7svh, 0); will-change: transform; }
+.mow-scene img { display: block; width: 100%; height: auto; }
+.mow-scene canvas { position: absolute; left: 0; bottom: 0; width: 100%; aspect-ratio: 1500 / 1000; }
+.mow-word { position: absolute; left: 0; right: 0; top: calc(84px + 2svh); display: flex; justify-content: center; gap: 0.2em; color: #fff; font-size: min(13.4vw, 31svh); font-weight: 900; font-stretch: 62%; line-height: 0.86; letter-spacing: -0.025em; white-space: nowrap; }
+.mow[data-live] .mow-word { transform: translate3d(0, calc(var(--tilt, 0) * -70svh), 0); }
+.mow-word span { display: block; }
+.mow-word i { display: inline-block; font-style: normal; }
+.mow-dock { position: absolute; z-index: 2; left: 50%; bottom: 26px; translate: -50% 0; display: grid; grid-template-columns: minmax(0, 22rem) auto; align-items: center; gap: 6px 26px; padding: 16px 16px 16px 24px; border-radius: 26px; color: #fff; background: rgba(16, 26, 10, 0.5); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); box-shadow: inset 1.2px 1.2px 1px -0.6px rgba(255, 255, 255, 0.6), inset -1.2px -1.2px 1px -0.6px rgba(255, 255, 255, 0.5), inset 0 0 0 0.5px rgba(255, 255, 255, 0.16), 0 18px 50px rgba(8, 16, 4, 0.36); }
+.mow-dock p { line-height: 1.4; }
+.mow-dock > div { grid-row: span 2; display: flex; gap: 8px; }
+.mow-dock > div a { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 1.5rem; border-radius: 18px; font-weight: 750; white-space: nowrap; transition: scale 0.3s cubic-bezier(0.3, 1.8, 0.5, 1), background-color 0.2s; }
+.mow-dock > div a:first-child { background: #c4e59a; color: #14200b; }
+.mow-dock > div a:first-child:hover { background: #d6f2b1; }
+.mow-dock > div a:last-child { background: rgba(255, 255, 255, 0.16); }
+.mow-dock > div a:last-child:hover { background: rgba(255, 255, 255, 0.28); }
+.mow-dock > a { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; font-size: 0.92rem; font-weight: 700; text-underline-offset: 4px; }
+.mow-dock > a:hover { text-decoration: underline; }
+.mow-dock > a svg { color: #c4e59a; }
+@media (max-width: 767px) {
+  .mow { height: 330vh; }
+  .mow-scene { --from: 20; transform: translate3d(-50%, 20svh, 0); }
+  .mow-word { flex-direction: column; align-items: center; gap: 0; top: calc(76px + 1svh); font-size: 21.4vw; line-height: 0.84; }
+  .mow-word span:first-child { font-size: 1.28em; }
+  .mow-dock { left: 10px; right: 10px; bottom: 88px; translate: none; grid-template-columns: 1fr; gap: 10px; padding: 14px; }
+  /* Steps aside while the lawn is being mowed; the bar below keeps Call. */
+  .mow[data-live] .mow-dock { opacity: calc(1 - var(--tilt, 0) * 2.4); transform: translateY(calc(var(--tilt, 0) * 120px)); }
+  .mow[data-away] .mow-dock { visibility: hidden; }
+  .mow-dock p { font-size: 0.95rem; padding-inline: 4px; }
+  .mow-dock > div { grid-row: auto; order: 3; }
+  .mow-dock > div a { flex: 1; min-height: 52px; padding: 0 0.7rem; }
+  .mow-dock > a { padding-inline: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mow-word i { animation: tg-up 1s cubic-bezier(0.2, 1.4, 0.35, 1) calc(var(--c) * 42ms + 0.1s) backwards; }
+  @keyframes tg-up { from { transform: translateY(-1.7em) rotate(-9deg); } }
+}
+@media (prefers-reduced-motion: reduce) { .mow { height: auto; } .mow-pin { position: relative; } .mow-scene canvas { display: none; } }
+
+/* ---------- Shared ---------- */
+.tg-title { font-size: clamp(3rem, 8.4vw, 8rem); font-weight: 900; font-stretch: 72%; line-height: 0.88; letter-spacing: -0.03em; }
+#gallery .tg-title { font-size: clamp(2.6rem, 6.4vw, 6rem); }
+
+/* Clippings: real blades, cut from a photo of a lawn. */
+.micro-burst { position: fixed; z-index: 9000; width: 0; height: 0; pointer-events: none; }
+.micro-bit { position: absolute; width: 4px; height: 19px; background: url(/images/hero/grass.webp) calc(var(--n) * -11px) calc(var(--n) * -7px); clip-path: polygon(50% 0, 100% 78%, 62% 100%, 18% 92%); animation: micro-bit 0.95s cubic-bezier(0.1, 0.8, 0.35, 1) both; }
+@keyframes micro-bit {
+  0% { transform: translate(-50%, -50%); }
+  55% { transform: translate(var(--dx), var(--dy)) rotate(calc(var(--r) * 0.6)); opacity: 1; }
+  100% { transform: translate(calc(var(--dx) * 1.15), calc(var(--dy) + 120px)) rotate(var(--r)); opacity: 0; }
+}
+
+/* ---------- Reviews: cards that stack ---------- */
+.tg-stack { margin-top: 1.25rem; display: grid; gap: 1.25rem; }
+.tg-stack li { position: sticky; top: calc(96px + var(--i) * 13px); min-height: min(46svh, 22rem); display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; padding: clamp(1.5rem, 4vw, 3.25rem); border-radius: 28px; background: #fff; color: var(--color-moss-dark); box-shadow: 0 -12px 34px rgba(15, 25, 8, 0.14); transform-origin: 50% 0; }
+.tg-stack li:nth-child(3n + 2) { background: #c4e59a; }
+.tg-stack li:nth-child(3n) { background: var(--color-moss); color: #fff; }
+.tg-stack blockquote { font-size: clamp(1.25rem, 2.7vw, 2.4rem); font-weight: 650; line-height: 1.2; letter-spacing: -0.015em; text-wrap: pretty; }
+.tg-stack li > p { font-weight: 800; }
+
+.sent-check { display: inline-block; width: 22px; height: 22px; margin-right: 8px; vertical-align: -5px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sent-check path { stroke-dasharray: 24; animation: tg-draw 0.5s 0.1s ease-out both; }
+  .sent-check { animation: tg-pop 0.6s cubic-bezier(0.2, 1.9, 0.4, 1); }
+  @keyframes tg-draw { from { stroke-dashoffset: 24; } }
+  @keyframes tg-pop { from { scale: 0; rotate: -50deg; } }
+  .mow-dock > div a:active, form button:active { scale: 0.94; }
+
+  /* Photos lean with the speed of the scroll and turn away at the edges. */
+  .snap-track > li { transform: skewY(calc(var(--vel, 0) * -3deg)); }
+  .snap-track { perspective: 1200px; }
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes tg-turn {
+      entry 0% { scale: 0.76; rotate: 0 1 0 48deg; }
+      entry 100% { scale: 1; rotate: 0 1 0 0deg; }
+      exit 0% { scale: 1; rotate: 0 1 0 0deg; }
+      exit 100% { scale: 0.76; rotate: 0 1 0 -48deg; }
+    }
+    .snap-track > li { animation: tg-turn linear both; animation-timeline: view(inline); }
+    /* The sentence lights up as it is read. */
+    .tg-read { view-timeline: --read; color: var(--color-stone-light); }
+    .tg-read span { animation: tg-word linear both; animation-timeline: --read; animation-range: cover calc(12% + var(--i) * 26%) cover calc(17% + var(--i) * 26%); }
+    @keyframes tg-word { from { color: rgba(247, 250, 244, 0.24); } to { color: var(--color-stone-light); } }
+    /* Each tick lands with a bounce as its line arrives. */
+    .tick-draw > span { animation: tg-tick linear both; animation-timeline: view(); animation-range: entry 60% cover 34%; }
+    @keyframes tg-tick { 0% { scale: 0.5; rotate: -40deg; } 70% { scale: 1.25; rotate: 8deg; background: var(--accent); } 100% { scale: 1; rotate: 0deg; } }
+    /* Cards underneath shrink back as the next one slides over. */
+    .tg-stack li { animation: tg-back linear forwards; animation-timeline: view(); animation-range: exit-crossing 0% exit-crossing 100%; }
+    @keyframes tg-back { to { scale: 0.94; } }
+  }
+
+  /* Services on a computer: the row being read fills in. */
+  @media (min-width: 1024px) {
+    .service-row { padding-inline: 1.5rem; margin-inline: -1.5rem; border-radius: 22px; background: linear-gradient(var(--color-moss-dark) 0 0) 0 0 / 0 100% no-repeat; transition: background-size 0.5s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.4s; }
+    .service-row[data-reading] { translate: 0 0; background-size: 100% 100%; }
+    .service-row :is(h3, p) { transition: color 0.3s; }
+    .service-row[data-reading] h3 { color: #fff; }
+    .service-row[data-reading] p { color: rgba(255, 255, 255, 0.86); }
+  }
+}
+
+/* Menu button: two lines that turn into a cross. The sheet drops as one layer. */
+.burger { position: relative; display: block; width: 24px; height: 24px; }
+.burger i { position: absolute; left: 2px; right: 2px; top: 11px; height: 2.4px; border-radius: 2px; background: currentColor; translate: 0 -4px; }
+.burger i + i { translate: 0 4px; }
+.burger[data-open] i { translate: 0 0; rotate: 45deg; }
+.burger[data-open] i + i { rotate: -45deg; }
+@media (prefers-reduced-motion: no-preference) { .burger i { transition: translate 0.3s cubic-bezier(0.3, 1.4, 0.5, 1), rotate 0.3s cubic-bezier(0.3, 1.4, 0.5, 1); } }
+@media (prefers-reduced-motion: no-preference) {
+  .nav-sheet { animation: sheet-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1); will-change: transform; }
+  .nav-sheet nav > * { animation: sheet-link 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .nav-sheet nav > :nth-child(2) { animation-delay: 0.03s; } .nav-sheet nav > :nth-child(3) { animation-delay: 0.06s; } .nav-sheet nav > :nth-child(4) { animation-delay: 0.09s; } .nav-sheet nav > :nth-child(n + 5) { animation-delay: 0.12s; }
+  @keyframes sheet-in { from { transform: translate3d(0, -14px, 0); opacity: 0; } }
+  @keyframes sheet-link { from { transform: translate3d(-18px, 0, 0); opacity: 0; } }
+}

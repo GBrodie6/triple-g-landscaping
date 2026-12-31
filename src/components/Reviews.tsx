@@ -47,9 +47,8 @@ export default function Reviews() {
       <div className="container-x">
         <Reveal className="flex flex-col items-start gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <p className="eyebrow text-ink">Reviews</p>
-            <h2 className="mt-3 text-[clamp(2rem,5.4vw,3.75rem)] text-moss-dark">
-              What customers say.
+            <h2 className="tg-title text-moss-dark">
+              What customers say
             </h2>
           </div>
 
@@ -89,22 +88,15 @@ export default function Reviews() {
           </figure>
         </Reveal>
 
-        <ul className="mt-5 gap-5 sm:columns-2 lg:columns-3">
+        <ul className="tg-stack">
           {quotes.map((item, i) => (
-            <Reveal
-              key={item.name}
-              as="li"
-              delay={(i % 3) * 110}
-              className="mb-5 break-inside-avoid rounded-2xl border border-moss/12 bg-stone p-7"
-            >
-              <Stars size={15} className="text-ink" />
-              <blockquote className="mt-4 text-base leading-relaxed text-moss-dark sm:text-lg sm:leading-relaxed">
+            <li key={item.name} style={{ "--i": i } as React.CSSProperties}>
+              <Stars size={18} />
+              <blockquote>
                 <p>&ldquo;{item.quote}&rdquo;</p>
               </blockquote>
-              <p className="mt-5 font-display text-sm font-extrabold tracking-[0.06em] text-moss/70 uppercase">
-                {item.name}
-              </p>
-            </Reveal>
+              <p>{item.name}</p>
+            </li>
           ))}
         </ul>
       </div>

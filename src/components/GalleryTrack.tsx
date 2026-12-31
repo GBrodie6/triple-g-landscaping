@@ -215,10 +215,7 @@ export default function GalleryTrack({ photos }: { photos: Photo[] }) {
 
         {/* Closing tile, so the track ends on a way to get in touch. */}
         <li className="relative flex aspect-[4/5] bg-moss w-[78vw] shrink-0 flex-col justify-end overflow-hidden rounded-3xl p-7 sm:w-[46vw] sm:p-10 lg:w-[30rem]">
-          <p className="eyebrow" style={{ color: "var(--accent)" }}>
-            Your yard next
-          </p>
-          <p className="mt-4 font-display text-3xl leading-tight font-extrabold tracking-[-0.03em] text-stone-light sm:text-4xl">
+          <p className="font-display text-3xl leading-tight font-extrabold tracking-[-0.03em] text-stone-light sm:text-4xl">
             Want your lawn on this page?
           </p>
           <a

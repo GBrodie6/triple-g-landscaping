@@ -4,9 +4,9 @@
   --color-moss: #2c3b1f;
   --color-moss-dark: #1b2513;
   --color-moss-deep: #131a0d;
-  --color-stone: #e7e2d4;
-  --color-stone-light: #f2efe6;
-  --color-stone-dark: #d7d0bd;
+  --color-stone: #e6ece1;
+  --color-stone-light: #f7faf4;
+  --color-stone-dark: #cfd8c7;
   /* Accent. Black rather than a warm neutral, so the site reads as black
      and green. --color-ink-soft is the hover step, going lighter because
      --color-ink is already near the floor. */
@@ -18,8 +18,7 @@
   --color-sage-light: #adc48a;
 
   --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-accent: var(--font-serif), ui-serif, Georgia, serif;
+  --font-body: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -100,10 +99,8 @@
 
   .eyebrow {
     font-family: var(--font-display);
-    font-size: 0.75rem;
+    font-size: 1rem;
     font-weight: 700;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
   }
 
   /* Skip link, visually hidden until focused. */
@@ -125,26 +122,7 @@
   }
 }
 
-/* ---------------------------------------------------------------- *
- * Scroll reveal
- * Elements start hidden and animate in when [data-revealed] is set
- * by the IntersectionObserver in <Reveal>. --reveal-delay staggers
- * grouped children (gallery tiles, review cards).
- * ---------------------------------------------------------------- */
-[data-reveal] {
-  opacity: 0;
-  transform: translate3d(0, var(--reveal-shift, 1.75rem), 0);
-  transition:
-    opacity 0.7s var(--ease-out-soft),
-    transform 0.7s var(--ease-out-soft);
-  transition-delay: var(--reveal-delay, 0ms);
-  will-change: opacity, transform;
-}
-
-[data-reveal][data-revealed] {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-}
+/* Sections are simply there. Nothing fades in on scroll. */
 
 /* Hero entrance. Runs on load rather than on scroll. */
 @keyframes hero-in {
@@ -386,15 +364,6 @@
   }
 }
 
-/* Mobile call bar slides up from the bottom edge. */
-.call-bar {
-  transform: translate3d(0, 110%, 0);
-  transition: transform 0.4s var(--ease-out-soft);
-}
-
-.call-bar[data-visible] {
-  transform: translate3d(0, 0, 0);
-}
 
 @media (prefers-reduced-motion: reduce) {
   .line-mask > span {
@@ -402,8 +371,7 @@
     animation: none;
   }
 
-  .btn-stripe::before,
-  .call-bar {
+  .btn-stripe::before {
     transition: none;
   }
 }

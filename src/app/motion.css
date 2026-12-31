@@ -114,12 +114,12 @@
   [data-mk-fx="open"][data-mk-in] { clip-path: inset(0 0 0 0 round 0 0 0 0); }
 
   /* Menu jumps: the new section slides up over the old one. */
-  @keyframes jump-in { from { clip-path: inset(100% 0 0 0); translate: 0 12vh; } to { clip-path: inset(0 0 0 0); translate: 0 0; } }
-  @keyframes jump-out { to { translate: 0 -10vh; opacity: 0.6; } }
+  @keyframes jump-in { from { transform: translate3d(0, 40px, 0); opacity: 0; } }
+  @keyframes jump-out { to { transform: translate3d(0, -16px, 0); opacity: 0; } }
   /* Dark behind the old section, so fading it reads as dimming. */
-  ::view-transition { background: var(--color-night); }
-  ::view-transition-old(root) { animation: jump-out 0.6s cubic-bezier(0.6, 0, 0.15, 1) both; mix-blend-mode: normal; }
-  ::view-transition-new(root) { animation: jump-in 0.6s cubic-bezier(0.6, 0, 0.15, 1) both; mix-blend-mode: normal; }
+  ::view-transition { background: var(--color-stone); }
+  ::view-transition-old(root) { animation: jump-out 0.16s ease-in both; mix-blend-mode: normal; }
+  ::view-transition-new(root) { animation: jump-in 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) 0.06s both; mix-blend-mode: normal; }
   /* While a photo grows, the page behind it only fades. */
   :root:has(.photo-viewer[open])::view-transition-old(root), :root:has(.photo-viewer[open])::view-transition-new(root) { animation: none; }
 

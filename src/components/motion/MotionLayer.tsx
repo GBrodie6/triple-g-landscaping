@@ -1,17 +1,18 @@
 "use client";
 
 import { useEffect } from "react";
+import { initMicro } from "./micro";
 import { initMotion, prefersReduced, type MotionConfig } from "./motion-kit";
 
 const CONFIG: MotionConfig = {
   // The page has its own reveals (Reveal, PhotoReveal). This only opens the
   // dark sections, once, on a timer, so nothing can sit half open.
   reveal: [{ sel: "main > section[data-surface=dark]:not(#top), footer", fx: "open" }],
-  tilt: "#reviews li",
-  tiltMax: 3,
-  magnetic: "a.bg-sage-light, #top a.border-2, #gallery button.size-12",
-  cursor: { labels: [["#gallery [data-photo]", "Open"]] },
-  progress: true,
+  tilt: "#gallery li.zoom-frame",
+  tiltMax: 7,
+  magnetic: "a.bg-sage-light, .mow-dock div a, #gallery button.size-12",
+  cursor: false,
+  progress: false,
   press: true,
   drag: ".snap-track",
   exclude: "dialog, [data-no-motion]",
@@ -26,6 +27,8 @@ type VTDocument = Document & { startViewTransition?: (cb: () => void) => { ready
  */
 export default function MotionLayer() {
   useEffect(() => initMotion(CONFIG), []);
+  // Clippings are cut from one of the lawn photos. See .micro-bit in page.css.
+  useEffect(() => initMicro(".snap-track > li", { burst: "a.bg-sage-light, .mow-dock div a, .glass-orb, form button[type=submit]", bits: 18 }), []);
 
   useEffect(() => {
     const doc = document as VTDocument;
