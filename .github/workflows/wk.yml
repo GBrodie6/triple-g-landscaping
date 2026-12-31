@@ -1,0 +1,23 @@
+name: Temporary WebKit look
+on: { push: { branches: ["check/webkit"] } }
+permissions: { contents: write }
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: 1
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npm run build
+      - run: npm i --no-save playwright@1.62.0 && npx playwright install --with-deps webkit
+      - run: (npx next start -p 3000 &) && sleep 6 && PAGES="/" node wk.mjs
+      - name: Keep the pictures on their own branch
+        run: |
+          cd wkshots && git init -q -b check/webkit-shots && git add . 
+          git -c user.name=check -c user.email=check@users.noreply.github.com commit -qm "Temporary pictures"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" check/webkit-shots
