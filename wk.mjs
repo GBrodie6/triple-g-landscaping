@@ -18,7 +18,7 @@ for (const [name, w, h] of [["61", 393, 852], ["69", 440, 956]]) {
     const n = u === "/" ? 9 : 2;
     for (let i = 0; i < n; i++) {
       await g.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), (H * i) / Math.max(1, n - 1));
-      await g.waitForTimeout(1300);
+      await g.waitForTimeout(3200);
       await g.screenshot({ path: `wkshots/${name}-${u.replace(/\W/g, "_")}-${i}.jpg`, type: "jpeg", quality: 70, scale: "css" });
     }
     await g.close();
