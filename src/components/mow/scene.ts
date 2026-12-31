@@ -37,7 +37,7 @@ const toPhoto = (x: number, z: number) => ({ x: EYE.x + (EYE.f * x) / z, y: EYE.
 function route() {
   const step = 0.04;
   const out: Spot[] = [];
-  const near = 5.7;
+  const near = 5.42;
   const far = 14.6;
   const lane = (n: number) => FIRST - n * LANE;
   const path = (pts: number[][], on = true) => {
