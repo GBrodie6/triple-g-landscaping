@@ -233,7 +233,9 @@ export function buildMower() {
   brim.rotation.x = 0.12;
   for (const s of [-1, 1]) add(new THREE.CylinderGeometry(0.04, 0.045, 0.035, 20).rotateZ(Math.PI / 2), orange, s * 0.1, -0.005, 0.01, head);
   add(new THREE.SphereGeometry(0.02, 14, 12), skin, 0, -0.018, -0.1, head).scale.set(0.8, 1.2, 1);
-  add(new THREE.SphereGeometry(0.086, 24, 14, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5), std(0x4a3324, 0.95), 0, -0.045, -0.018, head).scale.set(0.98, 0.95, 1.02);
+  // Jaw, so the head is not a plain egg.
+  add(new THREE.SphereGeometry(0.07, 22, 16), skin, 0, -0.052, -0.022, head).scale.set(0.95, 0.92, 1);
+  for (const s of [-1, 1]) add(new THREE.SphereGeometry(0.02, 12, 10), skin, s * 0.092, -0.012, 0.012, head).scale.set(0.5, 1.2, 0.8);
   // Sunglasses.
   add(new THREE.CylinderGeometry(0.099, 0.099, 0.034, 28, 1, true, Math.PI * 0.68, Math.PI * 0.64), std(0x101113, 0.15, 0.3), 0, 0.006, -0.004, head);
   add(new THREE.TorusGeometry(0.112, 0.008, 8, 28, Math.PI), black, 0, 0.012, 0.01, head);

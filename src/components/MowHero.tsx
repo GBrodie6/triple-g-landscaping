@@ -30,24 +30,28 @@ export default function MowHero() {
     let raf = 0;
     let shown = -1;
     let driven = -1;
-    let m = { from: 0, to: 0, run: 1, w: 0 };
+    let m = { from: 0, wide: false, run: 1, w: 0 };
+    // The row of the photo at the bottom of the screen. Wide screens cannot show
+    // the whole lawn, so there the view follows the mower.
+    let foot = 1900;
+    let aim = 1900;
     let mow: import("./mow/scene").Mow | null = null;
     let pace: ReturnType<import("./mow/scene").Mow["pace"]> | null = null;
 
     const measure = () => {
       const w = view.offsetWidth;
-      // Wide screens stop a little higher, to keep the far end of the lawn in view.
-      const foot = w > pin.clientHeight * 1.2 ? 1800 : 1900;
       const from = parseFloat(getComputedStyle(view).getPropertyValue("--from")) * 0.01 * pin.clientHeight;
       if (mow && w !== m.w) mow.size(w, Math.min(w > 1100 ? 1.35 : 1.75, window.devicePixelRatio || 1));
       const cut = ((w - pin.clientWidth) / 2 / w) * 1500;
       if (mow) pace = mow.pace(cut, 1500 - cut);
-      m = { from, to: pin.clientHeight - (w * foot) / 1500, run: Math.max(1, root.offsetHeight - pin.clientHeight), w };
+      m = { from, wide: w > pin.clientHeight * 1.2, run: Math.max(1, root.offsetHeight - pin.clientHeight), w };
     };
     const draw = () => {
       // The view tips down from the sky to the grass while the first pass starts.
       const tilt = ease(part(shown, 0, 0.13));
-      view.style.transform = `translate3d(-50%, ${(m.from + (m.to - m.from) * tilt).toFixed(1)}px, 0)`;
+      foot += (aim - foot) * 0.07;
+      const to = pin.clientHeight - (m.w * foot) / 1500;
+      view.style.transform = `translate3d(-50%, ${(m.from + (to - m.from) * tilt).toFixed(1)}px, 0)`;
       root.style.setProperty("--tilt", tilt.toFixed(3));
       // The panel steps aside for the mowing and comes back when it is done.
       const back = part(shown, 0.93, 0.985);
@@ -59,7 +63,9 @@ export default function MowHero() {
       const d = want - driven;
       driven = driven < 0 ? want : Math.abs(d) <= most ? want : driven + Math.sign(d) * most;
       root.style.setProperty("--day", driven.toFixed(3));
-      mow.draw(pace.at(driven), driven);
+      const z = mow.draw(pace.at(driven), driven);
+      aim = m.wide ? 1672 + 160 * ease(part(-z, -10, -5.6)) : 1900;
+      if (Math.abs(aim - foot) > 0.5) ask();
       if (driven !== want) ask();
     };
     const tick = () => {

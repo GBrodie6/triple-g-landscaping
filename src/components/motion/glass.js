@@ -11,6 +11,9 @@ const lum = (css) => {
 function behind(bar, x, y) {
   for (const el of document.elementsFromPoint(x, y)) {
     if (bar.contains(el)) continue;
+    // A section can state its own lightness, for grounds painted behind it.
+    const own = el.closest("[data-tone]");
+    if (own) return Number(own.getAttribute("data-tone"));
     const s = getComputedStyle(el);
     if (s.position === "fixed") continue;
     if (s.backgroundImage.includes("gradient")) {

@@ -14,53 +14,76 @@ export const PHOTO = { w: 1500, h: 1900, top: 760 };
 const LAWN_TOP = 900;
 /** Where the mowing stripes meet, the focal length, and the camera height. */
 const EYE = { x: 727, y: 612, f: 1500, h: 3.3 };
-/** Width of one stripe in the photo, and the middle of the first one. */
+/** Width of one stripe in the photo, and the middle of the one by the drive. */
 const LANE = 1.3;
 const FIRST = 3.54;
-const LANES = 8;
 const TURN = LANE / 2;
-/** The first pass runs along the near edge; the stripes start past it. */
-const EDGE = 4.5;
-const NEAR = EDGE + TURN + 0.05;
+/** The deck sits this far ahead of the drive wheels the mower turns on. */
+const AHEAD = 0.62;
 const CELL = 0.05;
 const MAP = { x0: -7.6, x1: 5.2, z0: 3.5, z1: 17.6 };
 
-type Spot = { x: number; z: number; a: number; turn: number };
+/** `x` and `z` are the middle of the drive axle. `a` is the heading: 0 is away. */
+type Spot = { x: number; z: number; a: number; turn: number; on: boolean };
 
 const toPhoto = (x: number, z: number) => ({ x: EYE.x + (EYE.f * x) / z, y: EYE.y + (EYE.f * EYE.h) / z });
 
-/** The whole drive as evenly spaced spots. `a` is the heading: 0 is away. */
-function route(top: (x: number) => number) {
+/**
+ * The whole job, the way it is done on site. Once round the edge with the chute
+ * facing in, then stripes up and down inside it, each a little over the last.
+ * At the end of a stripe the mower runs onto the cut edge and turns there on its
+ * inside wheel. Last, the blades go off and it leaves by the road.
+ */
+function route() {
   const step = 0.04;
   const out: Spot[] = [];
-  const line = (x0: number, z0: number, x1: number, z1: number) => {
-    const d = Math.hypot(x1 - x0, z1 - z0);
-    const a = Math.atan2(x1 - x0, z1 - z0);
-    for (let s = 0; s < d; s += step) out.push({ x: x0 + ((x1 - x0) * s) / d, z: z0 + ((z1 - z0) * s) / d, a, turn: 0 });
+  const near = 5.7;
+  const far = 14.6;
+  const lane = (n: number) => FIRST - n * LANE;
+  const path = (pts: number[][], on = true) => {
+    const c = new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, "centripetal");
+    c.arcLengthDivisions = 600;
+    const n = Math.max(2, Math.round(c.getLength() / step));
+    for (const p of c.getSpacedPoints(n).slice(0, -1)) out.push({ x: p.x, z: p.z, a: 0, turn: 0, on });
   };
-  /** Round a point. dir 1 is clockwise seen from above. */
-  const bend = (cx: number, cz: number, from: number, by: number, dir: 1 | -1) => {
-    const n = Math.round((Math.abs(by) * TURN) / step);
+  /** Half a circle to the next stripe. up: turning at the far end. */
+  const round = (x: number, z: number, up: boolean) => {
+    const n = Math.round((Math.PI * TURN) / step);
     for (let i = 0; i < n; i++) {
-      const h = from + (by * i) / n;
-      // Heading h; the centre is on the inside of the turn.
-      out.push({ x: cx - Math.cos(h) * TURN * dir, z: cz + Math.sin(h) * TURN * dir, a: h, turn: dir * Math.sin((Math.PI * (i + 0.5)) / n) });
+      const t = (i / n) * Math.PI;
+      out.push({ x: x - TURN + Math.cos(t) * TURN, z: z + (up ? 1 : -1) * Math.sin(t) * TURN, a: 0, turn: 0, on: true });
     }
   };
-  line(-4.4, EDGE, FIRST - TURN, EDGE);
-  bend(FIRST - TURN, EDGE + TURN, Math.PI / 2, -Math.PI / 2, -1);
-  for (let i = 0; i < LANES; i++) {
-    const x = FIRST - i * LANE;
-    // A pair of stripes shares one turn, so both stop at the same height.
-    const pair = i - (i % 2);
-    const far = Math.min(top(FIRST - pair * LANE), top(FIRST - (pair + 1) * LANE));
-    if (i % 2) {
-      line(x, far, x, i === LANES - 1 ? EDGE - 1.6 : NEAR);
-      if (i < LANES - 1) bend(x - TURN, NEAR, -Math.PI, Math.PI, 1);
-    } else {
-      line(x, NEAR, x, far);
-      bend(x - TURN, far, 0, -Math.PI, -1);
+  path([
+    [4.9, 4.575], [1, 4.575], [-3, 4.575], [-3.6, 4.62], [-4.15, 5], [-4.4, 6], [-4.4, 9], [-4.35, 11], [-4.05, 12.6], [-3.45, 14.2],
+    [-2.7, 15.3], [-1.6, 15.8], [0.7, 15.8], [1.45, 15.35], [1.95, 14.2], [2.45, 12.6], [3.05, 10.2], [3.45, 8.4], [FIRST, 6.9], [FIRST, near],
+  ]);
+  round(FIRST, near, false);
+  // The first stripe is short, because the drive cuts across its far end.
+  path([[lane(1), near], [lane(1), 8], [lane(1), 11.4], [2.12, 12.9], [1.75, 14.1], [1.32, 14.55], [0.98, 14.1], [lane(2), 13.2], [lane(2), 9], [lane(2), near]]);
+  round(lane(2), near, false);
+  path([[lane(3), near], [lane(3), far]]);
+  round(lane(3), far, true);
+  path([[lane(4), far], [lane(4), near]]);
+  round(lane(4), near, false);
+  path([[lane(5), near], [lane(5), 9], [lane(5), 13.6]]);
+  path([[lane(5), 13.6], [-2.75, 15], [-1.8, 16.7], [0.2, 17.8], [3, 18.1], [11, 18.1]], false);
+
+  // Headings, and how hard it is turning, from the line itself.
+  const n = out.length;
+  for (let i = 0; i < n; i++) {
+    const p = out[Math.max(0, i - 2)];
+    const q = out[Math.min(n - 1, i + 2)];
+    out[i].a = Math.atan2(q.x - p.x, q.z - p.z);
+  }
+  for (let i = 0; i < n; i++) {
+    let sum = 0;
+    for (let k = -8; k < 8; k++) {
+      const a = out[Math.min(n - 1, Math.max(0, i + k))].a;
+      const b = out[Math.min(n - 1, Math.max(0, i + k + 1))].a;
+      sum += Math.atan2(Math.sin(b - a), Math.cos(b - a));
     }
+    out[i].turn = Math.max(-1, Math.min(1, (sum / (16 * step)) * TURN));
   }
   return { spots: out, step };
 }
@@ -82,7 +105,8 @@ const cloudAt = (x: number, z: number, s: number) => {
 export type Mow = {
   /** Splits the scroll over the drive for the part of the photo on screen (x from left to right, in photo pixels). */
   pace: (left: number, right: number) => { length: number; at: (u: number) => number };
-  size: (w: number, dpr: number) => void; draw: (far: number, day: number) => void; dispose: () => void };
+  size: (w: number, dpr: number) => void; /** Draws one moment and says how far away the mower is. */
+  draw: (far: number, day: number) => number; dispose: () => void };
 
 export async function mowScene(canvas: HTMLCanvasElement, src: string, light: boolean): Promise<Mow> {
   const img = new Image();
@@ -103,17 +127,7 @@ export async function mowScene(canvas: HTMLCanvasElement, src: string, light: bo
     if (u < 0 || u > 599 || v < 0 || v > 399) return -1;
     return (v * 600 + u) * 4;
   };
-  const { spots, step } = route((x) => {
-    let z = NEAR + 2;
-    for (let t = z; t < MAP.z1; t += 0.05) {
-      const p = toPhoto(x, t);
-      if (p.x < 0 || p.x > PHOTO.w) { z = t; continue; }
-      const i = look(x, t);
-      if (i < 0 || px[i + 3] < 200) break;
-      z = t;
-    }
-    return z - TURN - 0.45;
-  });
+  const { spots, step } = route();
   const total = (spots.length - 1) * step;
 
   /* ---- when each bit of ground is cut ---- */
@@ -121,9 +135,10 @@ export async function mowScene(canvas: HTMLCanvasElement, src: string, light: bo
   const rows = Math.round((MAP.z1 - MAP.z0) / CELL);
   const cut = new Float32Array(cols * rows).fill(-1);
   spots.forEach((s, i) => {
+    if (!s.on) return;
     const sin = Math.sin(s.a);
     const cos = Math.cos(s.a);
-    for (let w = -LANE / 2 - 0.05; w <= LANE / 2 + 0.05; w += CELL * 0.7) for (let l = -0.1; l <= 0.18; l += CELL * 0.7) {
+    for (let w = -LANE / 2 - 0.05; w <= LANE / 2 + 0.05; w += CELL * 0.7) for (let l = AHEAD - 0.1; l <= AHEAD + 0.18; l += CELL * 0.7) {
       const c = Math.floor((s.x + cos * w + sin * l - MAP.x0) / CELL);
       const r = Math.floor((s.z - sin * w + cos * l - MAP.z0) / CELL);
       if (c < 0 || r < 0 || c >= cols || r >= rows) continue;
@@ -306,7 +321,10 @@ export async function mowScene(canvas: HTMLCanvasElement, src: string, light: bo
   for (let i = 0; i < bits; i++) {
     const s = i * every;
     const p = spots[Math.min(spots.length - 1, Math.floor(s / step))];
-    from.set([p.x + Math.cos(p.a) * 0.7, p.z - Math.sin(p.a) * 0.7, s, rnd()], i * 4);
+    const dx = p.x + Math.sin(p.a) * AHEAD;
+    const dz = p.z + Math.cos(p.a) * AHEAD;
+    // Nothing flies once the blades are off.
+    from.set([dx + Math.cos(p.a) * 0.7, dz - Math.sin(p.a) * 0.7, p.on ? s : 1e6, rnd()], i * 4);
     right.set([Math.cos(p.a), -Math.sin(p.a), rnd()], i * 3);
   }
   const bit = new THREE.InstancedBufferGeometry();
@@ -389,10 +407,12 @@ export async function mowScene(canvas: HTMLCanvasElement, src: string, light: bo
     const t = f - i;
     // Shortest way round between two headings.
     const da = Math.atan2(Math.sin(b.a - a.a), Math.cos(b.a - a.a));
-    const x = a.x + (b.x - a.x) * t;
-    const z = a.z + (b.z - a.z) * t;
+    const h = a.a + da * t;
+    // From the axle, where it turns, to the deck, where the model is built from.
+    const x = a.x + (b.x - a.x) * t + Math.sin(h) * AHEAD;
+    const z = a.z + (b.z - a.z) * t + Math.cos(h) * AHEAD;
     place.position.set(x, 0, -z);
-    place.rotation.y = -(a.a + da * t);
+    place.rotation.y = -h;
     const moved = last < 0 ? 1 : Math.min(1, Math.abs(far - last) * 4);
     turn += (a.turn - turn) * Math.max(0.12, moved * 0.5);
     last = far;
@@ -408,10 +428,11 @@ export async function mowScene(canvas: HTMLCanvasElement, src: string, light: bo
     scene.environmentIntensity = 0.5 - shade * 0.1;
     ground.position.set(x, 0.004, -z);
     (ground.material as THREE.ShadowMaterial).opacity = 0.52 * (1 - shade * 0.6);
-    uniforms.uAt.value.set(x, z, Math.sin(a.a + da * t), Math.cos(a.a + da * t));
+    uniforms.uAt.value.set(x, z, Math.sin(h), Math.cos(h));
     uniforms.uFar.value = far;
     uniforms.uDay.value = day;
     gl.render(scene, cam);
+    return z;
   };
 
   // Stretches where the mower is out of the picture go by quickly.
@@ -421,7 +442,9 @@ export async function mowScene(canvas: HTMLCanvasElement, src: string, light: bo
       const p = toPhoto(spots[i].x, spots[i].z);
       const wide = (0.8 * EYE.f) / spots[i].z;
       const seen = p.x + wide > left && p.x - wide < right && p.y < PHOTO.h + 60;
-      sum[i] = sum[i - 1] + (seen ? step : step * 0.1);
+      // Slower through the turns, quick on the way out.
+      const ease = spots[i].on ? 1 + Math.abs(spots[i].turn) * 0.7 : 0.5;
+      sum[i] = sum[i - 1] + step * (seen ? ease : 0.1);
     }
     const length = sum[spots.length - 1];
     const at = (u: number) => {
