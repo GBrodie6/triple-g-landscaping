@@ -37,8 +37,8 @@ const toPhoto = (x: number, z: number) => ({ x: EYE.x + (EYE.f * x) / z, y: EYE.
 function route() {
   const step = 0.04;
   const out: Spot[] = [];
-  const near = 5.42;
-  const far = 14.6;
+  const near = 4.82;
+  const far = 15.45;
   const lane = (n: number) => FIRST - n * LANE;
   const path = (pts: number[][], on = true) => {
     const c = new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, "centripetal");
@@ -56,7 +56,7 @@ function route() {
   };
   path([
     [4.9, 4.575], [1, 4.575], [-3, 4.575], [-3.6, 4.62], [-4.15, 5], [-4.4, 6], [-4.4, 9], [-4.35, 11], [-4.05, 12.6], [-3.45, 14.2],
-    [-2.7, 15.3], [-1.6, 15.8], [0.7, 15.8], [1.45, 15.35], [1.95, 14.2], [2.45, 12.6], [3.05, 10.2], [3.45, 8.4], [FIRST, 6.9], [FIRST, near],
+    [-2.7, 15.3], [-1.6, 15.8], [0.7, 15.8], [1.45, 15.35], [1.95, 14.2], [2.45, 12.6], [3.05, 10.2], [3.45, 8.4], [FIRST, 6.9], [FIRST, 5.8], [FIRST, near],
   ]);
   round(FIRST, near, false);
   // The first stripe is short, because the drive cuts across its far end.
