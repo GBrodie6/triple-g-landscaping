@@ -58,29 +58,29 @@ committing rather than pushing broken code.
   winter from the date in Connecticut. It sets the `--accent` colour and which
   services lead the list, with a "Booking now" tag on them. The page revalidates
   hourly (`revalidate` in `page.tsx`) so this stays current.
-- **Keep decoration out.** No giant faded wordmarks, marquees, film grain,
-  stripe bands, or 01/02 numbering. Owen and Griffin read those as template
-  filler. Real photos and plain type carry the design. A grass divider
-  under the hero was tried three ways (drawn blades, a scrubbed before/after
-  split, a panning lawn photo) and cut: the hero is already a striped lawn,
-  and a second grass photo at a different scale and grade never meshed with
-  it. A seasonal ambient layer (snow, leaves) on the hero was also tried and
-  cut: the snow read as specks and drifted behind the nav. Drawn or vector
-  stand-ins for real things (grass blades, mower icons) look like clip-art.
-  Scrubbed reveals that can stop half open (a bright half next to a dark
-  half, a sliver of photo) looked broken on phones, so reveals play through
-  on a timer once triggered (`PhotoReveal.tsx`).
-- **Motion is restrained.** Subtle reveals on scroll, staggered in the gallery
-  and reviews, hover lift on cards, native CSS scroll-driven animation for
-  the reliability ticks (`.tick-draw`). GSAP + ScrollTrigger handle the rest:
-  hero parallax, photo reveals, the gallery drift (every screen
-  size) and tile parallax (tablet and up).
-  GSAP is set up once in `src/lib/gsap.ts` and imported only by client
-  components, always through `useGSAP` with `gsap.matchMedia()` so it reverts
-  on unmount. No Lenis or smooth-scroll libraries: they break the sticky
-  services and reliability photos. Animate transform and opacity (clip-path
-  for wipes) only. Everything is disabled under `prefers-reduced-motion`, so
-  keep it that way.
+- **The opening is a time lapse of a mow.** `MowHero.tsx` pins the hero while
+  you scroll and drives a 3D scene (`src/components/mow/scene.ts`,
+  `mower.ts`): a rider on a zero-turn cuts the edge first, then stripes up and
+  back, pivoting on ground that is already cut, until the lawn is done. The
+  house and an uncut lawn are there from the first frame; nothing pops in. The
+  rider has no beard. three.js loads lazily, and the page shows a still picture
+  until it is ready, with reduced motion, or without 3D.
+- **Photos carry the rest.** Everything below the hero is Owen's own photos and
+  plain type. No giant faded wordmarks, marquees, film grain, stripe bands, or
+  01/02 numbering.
+- **Motion.** GSAP + ScrollTrigger for photo reveals, the gallery drift and
+  tile parallax, set up once in `src/lib/gsap.ts` and always through `useGSAP`
+  with `gsap.matchMedia()`. Sections do not fade in on scroll. Reveals play
+  through on a timer once triggered (`PhotoReveal.tsx`), because a scrubbed one
+  that stops half open looked broken on phones. No Lenis or smooth-scroll
+  libraries: they break the sticky services and reliability photos. Animate
+  transform, opacity and clip-path only. Everything is off under
+  `prefers-reduced-motion`.
+- **Glass bar on phones** (`glass-nav.css`). Never put `filter`, `opacity`,
+  `mask` or a `view-transition-name` on the bar or anything around it, and
+  never resize the blurred plate: Safari drops the blur. The bubble moves by
+  transform only, and can be dragged onto any tab or the round call button.
+- **404, robots and sitemap** live in `src/app`.
 - **Accessibility.** Semantic sections, a skip link, and a visible `:focus-visible`
   outline. Don't remove focus styles.
 
