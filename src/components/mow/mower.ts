@@ -7,10 +7,10 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
  */
 export function buildMower() {
   const std = (color: number, roughness: number, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
-  const orange = std(0xf26a12, 0.42, 0.1);
-  const black = std(0x1c1d1f, 0.5, 0.15);
-  const plastic = std(0x26282b, 0.72);
-  const rubber = std(0x141414, 0.95);
+  const orange = std(0xe2560a, 0.38, 0.1);
+  const black = std(0x0a0b0c, 0.42, 0.1);
+  const plastic = std(0x101113, 0.62);
+  const rubber = std(0x0b0b0a, 0.92);
   const steel = std(0xb9bec4, 0.32, 0.85);
   const tan = std(0xa8693a, 0.7);
 
@@ -192,11 +192,12 @@ export function buildMower() {
   const man = new THREE.Group();
   man.position.set(0, 0.78, 0.2);
   all.add(man);
-  const shirt = std(0x2f6b2a, 0.88);
-  const jeans = std(0x3a4a63, 0.92);
-  const skin = std(0xd9a07c, 0.62);
+  const shirt = std(0x1f4a1c, 0.95);
+  const jeans = std(0x26344b, 0.95);
+  const skin = std(0xc98d68, 0.7);
+  const glove = std(0x2b2724, 0.9);
   const boots = std(0x6b4526, 0.85);
-  const cap = std(0x1f3d1b, 0.8);
+  const cap = std(0x122a10, 0.9);
   const limb = (a: number[], b: number[], r0: number, r1: number, mat: THREE.Material) => {
     const p = new THREE.Vector3(...(a as [number, number, number]));
     const q = new THREE.Vector3(...(b as [number, number, number]));
@@ -217,7 +218,9 @@ export function buildMower() {
     b.rotation.x = 0.1;
     limb([s * 0.168, 0.405, 0.03], [s * 0.255, 0.2, -0.08], 0.064, 0.05, shirt);
     limb([s * 0.26, 0.2, -0.08], [s * 0.262, 0.3, -0.37], 0.04, 0.03, skin);
-    add(new THREE.SphereGeometry(0.043, 16, 12), skin, s * 0.268, 0.315, -0.4, man);
+    add(new THREE.SphereGeometry(0.043, 16, 12), glove, s * 0.268, 0.315, -0.4, man).scale.set(0.85, 0.95, 1.15);
+    add(new THREE.CylinderGeometry(0.036, 0.034, 0.06, 16).rotateX(Math.PI / 2), glove, s * 0.266, 0.308, -0.36, man);
+    add(new THREE.TorusGeometry(0.05, 0.007, 8, 20), shirt, s * 0.257, 0.205, -0.075, man).rotation.set(0.5, 0, 0);
   }
   const head = new THREE.Group();
   head.position.set(0, 0.66, 0.02);
@@ -229,6 +232,8 @@ export function buildMower() {
   brim.scale.z = 1.1;
   brim.rotation.x = 0.12;
   for (const s of [-1, 1]) add(new THREE.CylinderGeometry(0.04, 0.045, 0.035, 20).rotateZ(Math.PI / 2), orange, s * 0.1, -0.005, 0.01, head);
+  add(new THREE.SphereGeometry(0.02, 14, 12), skin, 0, -0.018, -0.1, head).scale.set(0.8, 1.2, 1);
+  add(new THREE.SphereGeometry(0.086, 24, 14, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5), std(0x4a3324, 0.95), 0, -0.045, -0.018, head).scale.set(0.98, 0.95, 1.02);
   // Sunglasses.
   add(new THREE.CylinderGeometry(0.099, 0.099, 0.034, 28, 1, true, Math.PI * 0.68, Math.PI * 0.64), std(0x101113, 0.15, 0.3), 0, 0.006, -0.004, head);
   add(new THREE.TorusGeometry(0.112, 0.008, 8, 28, Math.PI), black, 0, 0.012, 0.01, head);
@@ -243,7 +248,10 @@ export function buildMower() {
     head.rotation.y = -turn * 0.5;
     man.rotation.z = turn * 0.05;
     const hum = Math.sin(far * 23);
-    all.position.y = hum * 0.0025;
+    // It rocks over the ground and leans out of a turn.
+    all.position.y = hum * 0.0022 + Math.sin(far * 2.7) * 0.004;
+    all.rotation.x = Math.sin(far * 1.9 + 0.6) * 0.007;
+    all.rotation.z = Math.sin(far * 2.3) * 0.007 - turn * 0.012;
     fan.rotation.y = far * 9;
   };
   pose(0, 0);

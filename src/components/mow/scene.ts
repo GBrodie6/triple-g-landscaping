@@ -170,7 +170,7 @@ export async function mowScene(canvas: HTMLCanvasElement, src: string, light: bo
   cam.position.set(0, EYE.h, 0);
   cam.updateMatrixWorld();
 
-  const uniforms = { uFar: { value: 0 }, uDay: { value: 0 } };
+  const uniforms = { uFar: { value: 0 }, uDay: { value: 0 }, uAt: { value: new THREE.Vector4(0, 5, 0, 1) } };
 
   /* ---- the long grass lying flat, from the photo, until it is cut ---- */
   const photo = new THREE.Texture(img);
@@ -221,7 +221,7 @@ export async function mowScene(canvas: HTMLCanvasElement, src: string, light: bo
   scene.add(flat);
 
   /* ---- blades: planted evenly across the picture, thicker far away ---- */
-  const want = light ? 30000 : 62000;
+  const want = light ? 56000 : 120000;
   const at = new Float32Array(want * 4);
   const tint = new Float32Array(want * 3);
   let count = 0;
@@ -235,9 +235,11 @@ export async function mowScene(canvas: HTMLCanvasElement, src: string, light: bo
     if (i < 0) i = look(Math.max(-EYE.x + 4, Math.min(PHOTO.w - EYE.x - 4, (x * EYE.f) / z)) * z / EYE.f, Math.max(z, (EYE.f * EYE.h) / (PHOTO.h - 6 - EYE.y)));
     if (i < 0 || px[i + 3] < 150) continue;
     at.set([x, z, cutAt(x, z), rnd()], count * 4);
-    const b = 0.9 + rnd() * 0.5;
-    // The photo's own colour here, lifted off its darkest pixels.
-    tint.set([(px[i] * 0.75 + 34) * b / 255, (px[i + 1] * 0.75 + 44) * b / 255, (px[i + 2] * 0.7 + 8) * b / 255], count * 3);
+    const b = 0.82 + rnd() * 0.42;
+    // The photo's own colour here, evened out, with a few dry blades among them.
+    const dry = rnd() < 0.05 ? 1 : 0;
+    const mixed = (v: number, even: number, straw: number) => ((v * 0.45 + even * 0.55) * (1 - dry * 0.6) + straw * dry * 0.6) * b / 255;
+    tint.set([mixed(px[i], 104, 190), mixed(px[i + 1], 128, 172), mixed(px[i + 2], 50, 104)], count * 3);
     count++;
   }
   const blade = new THREE.InstancedBufferGeometry();
@@ -252,18 +254,41 @@ export async function mowScene(canvas: HTMLCanvasElement, src: string, light: bo
       side: THREE.DoubleSide,
       uniforms,
       vertexShader: `
-        attribute vec4 aAt; attribute vec3 aTint; uniform float uFar; varying vec3 vC;
+        attribute vec4 aAt; attribute vec3 aTint; uniform float uFar; uniform vec4 uAt; varying vec3 vC;
         ${NOISE}
         void main() {
-          float up = smoothstep(0.0, 0.05, aAt.z - uFar);
+          float age = uFar - aAt.z;
           float r = aAt.w; float r2 = fract(r * 91.7); float r3 = fract(r * 37.3);
-          float h = (0.1 + 0.1 * r2) * up;
-          float w = 0.0075 * (0.75 + 0.6 * r3) * (1.0 + aAt.y * 0.075) * up;
-          float sway = sin(uFar * 1.3 + aAt.x * 1.9 + aAt.y * 1.3) * 0.018;
+          // Thick and thin patches, as a lawn grows.
+          float patchy = 0.5 + 0.5 * sin(aAt.x * 2.3 + sin(aAt.y * 1.9) * 1.4) * sin(aAt.y * 1.6 + aAt.x * 0.7);
+          float tall = 0.07 + 0.055 * r2 + 0.045 * patchy;
+          // Cut inside the deck. What is left is short, and melts into the photo.
+          float standing = 1.0 - smoothstep(0.0, 0.05, age);
+          float stub = (0.018 + 0.014 * r2) * (1.0 - smoothstep(1.2, 5.0, age));
+          float h = mix(stub, tall, standing);
+          float w = 0.0043 * (0.7 + 0.7 * r3) * (1.0 + aAt.y * 0.1) * (0.25 + 0.75 * step(0.004, h));
+          // Where this blade is, seen from the driver's seat.
+          vec2 d = aAt.xy - uAt.xy;
+          vec2 ahead = uAt.zw; vec2 side = vec2(uAt.w, -uAt.z);
+          float l = dot(d, ahead); float s = dot(d, side); float e = abs(s);
+          // The front frame pushes the grass over before the deck reaches it.
+          float push = smoothstep(1.2, 0.62, l) * smoothstep(-0.2, 0.1, l) * smoothstep(0.76, 0.56, e) * standing;
+          // The front wheels roll it flat.
+          float roll = smoothstep(0.14, 0.05, abs(e - 0.52)) * smoothstep(0.84, 0.7, l) * smoothstep(-0.2, 0.1, l) * standing;
+          // Grass beside the deck leans off it.
+          float brush = smoothstep(0.98, 0.68, e) * smoothstep(1.0, 0.5, l) * smoothstep(-1.4, -0.4, l) * standing * (1.0 - push);
+          float sway = sin(uFar * 1.3 + aAt.x * 1.9 + aAt.y * 1.3) * 0.012;
           float t = position.y;
-          vec2 lean = vec2((r - 0.5) * 0.13 + sway, (r3 - 0.5) * 0.07) * t * t;
-          vec3 p = vec3(aAt.x + position.x * w + lean.x, t * h, -aAt.y + lean.y);
-          vC = aTint * mix(0.42, 1.24, t) * (1.0 - cloud(aAt.xy, uFar) * 0.26);
+          float bend = t * t;
+          vec2 lean = vec2((r - 0.5) * 0.105 + sway, (r3 - 0.5) * 0.08) * h * 9.0;
+          lean += ahead * h * (push * 0.95 + roll * 0.8);
+          lean += side * sign(s) * brush * h * 0.55;
+          float down = 1.0 - push * 0.42 - roll * 0.42;
+          vec2 g = aAt.xy + lean * bend;
+          vec3 p = vec3(g.x + position.x * w, t * h * down, -g.y);
+          float sun = mix(0.34, 1.12, t) + (r2 - 0.5) * 0.16;
+          sun = mix(1.02, sun, standing) * (1.0 - 0.3 * push * (1.0 - t));
+          vC = aTint * sun * (1.0 - cloud(aAt.xy, uFar) * 0.26);
           gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
         }`,
       fragmentShader: "varying vec3 vC; void main() { gl_FragColor = vec4(vC, 1.0); }",
@@ -274,7 +299,7 @@ export async function mowScene(canvas: HTMLCanvasElement, src: string, light: bo
   scene.add(grass);
 
   /* ---- clippings, thrown out of the chute on the right ---- */
-  const every = light ? 0.022 : 0.012;
+  const every = light ? 0.011 : 0.0055;
   const bits = Math.floor(total / every);
   const from = new Float32Array(bits * 4);
   const right = new Float32Array(bits * 3);
@@ -297,17 +322,22 @@ export async function mowScene(canvas: HTMLCanvasElement, src: string, light: bo
       vertexShader: `
         attribute vec4 aFrom; attribute vec3 aRight; uniform float uFar; varying vec3 vC;
         void main() {
-          float t = (uFar - aFrom.z) / 1.5;
-          float on = step(0.0, t) * step(t, 1.0);
-          float q = aRight.z;
-          float go = (0.35 + 1.05 * aFrom.w) * (1.0 - (1.0 - t) * (1.0 - t));
-          float y = 0.13 + (0.5 + 0.9 * q) * t - (0.72 + 0.8 * q) * t * t;
-          float a = t * 13.0 * (q - 0.5) + aFrom.w * 6.3;
-          vec2 b = mat2(cos(a), sin(a), -sin(a), cos(a)) * position.xy * (1.0 + aFrom.y * 0.05);
-          vec2 g = aFrom.xy + aRight.xy * go + vec2(-aRight.y, aRight.x) * (q - 0.5) * 0.5 * t;
-          vC = mix(vec3(0.42, 0.6, 0.16), vec3(0.66, 0.8, 0.3), aFrom.w);
-          gl_Position = projectionMatrix * viewMatrix * vec4(g.x + b.x, max(y, 0.01) + b.y, -g.y, 1.0);
-          if (on < 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+          float age = uFar - aFrom.z;
+          float t = clamp(age / 1.15, 0.0, 1.0);
+          float q = aRight.z; float q2 = fract(q * 57.3);
+          // Out of the chute low and wide, then down onto the cut lawn, where the
+          // bits lie for a while before they sink in.
+          float go = (0.1 + 1.25 * pow(aFrom.w, 0.8)) * (1.0 - (1.0 - t) * (1.0 - t));
+          float y = max(0.012, 0.12 + (0.2 + 0.55 * q) * t - (0.34 + 0.62 * q) * t * t);
+          float gone = smoothstep(2.0, 7.0, age + q2 * 2.0);
+          float a = min(t, 0.96) * 15.0 * (q - 0.5) + aFrom.w * 6.3;
+          float lie = step(y, 0.0125);
+          vec2 b = mat2(cos(a), sin(a), -sin(a), cos(a)) * position.xy * (0.55 + 0.6 * q2) * (1.0 + aFrom.y * 0.05) * (1.0 - gone);
+          b.y *= mix(1.0, 0.45, lie);
+          vec2 g = aFrom.xy + aRight.xy * go + vec2(-aRight.y, aRight.x) * (q - 0.62) * 0.75 * t;
+          vC = mix(vec3(0.30, 0.42, 0.12), vec3(0.60, 0.70, 0.29), q2) * mix(1.0, 0.86, lie);
+          gl_Position = projectionMatrix * viewMatrix * vec4(g.x + b.x, y + b.y, -g.y, 1.0);
+          if (age < 0.0 || gone >= 1.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
         }`,
       fragmentShader: "varying vec3 vC; void main() { gl_FragColor = vec4(vC, 1.0); }",
       toneMapped: false,
@@ -332,7 +362,21 @@ export async function mowScene(canvas: HTMLCanvasElement, src: string, light: bo
   ground.receiveShadow = true;
   ground.renderOrder = -1;
   scene.add(ground);
-  const dawn = new THREE.Color(1, 0.78, 0.55);
+  // The dark patch right under a machine, which the sun's shadow alone leaves out.
+  const under = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.1, 2.9).rotateX(-Math.PI / 2),
+    new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      vertexShader: "varying vec2 v; void main() { v = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: "varying vec2 v; void main() { vec2 q = max(abs(v) - vec2(0.42, 0.5), 0.0) / vec2(0.58, 0.5); float a = 1.0 - smoothstep(0.0, 1.0, length(q)); gl_FragColor = vec4(0.03, 0.06, 0.01, a * a * 0.62); }",
+      toneMapped: false,
+    }),
+  );
+  under.position.set(0, 0.008, 0.22);
+  under.renderOrder = -1;
+  place.add(under);
+  const dawn = new THREE.Color(1, 0.86, 0.68);
   const noon = new THREE.Color(1, 0.97, 0.9);
 
   let turn = 0;
@@ -360,10 +404,11 @@ export async function mowScene(canvas: HTMLCanvasElement, src: string, light: bo
     sun.target.position.set(x, 0, -z);
     const shade = cloudAt(x, z, far);
     sun.color.lerpColors(dawn, noon, Math.min(1, day * 1.8));
-    sun.intensity = 3.5 * (1 - shade * 0.62);
-    scene.environmentIntensity = 0.62 - shade * 0.14;
+    sun.intensity = 4.6 * (1 - shade * 0.62);
+    scene.environmentIntensity = 0.5 - shade * 0.1;
     ground.position.set(x, 0.004, -z);
     (ground.material as THREE.ShadowMaterial).opacity = 0.52 * (1 - shade * 0.6);
+    uniforms.uAt.value.set(x, z, Math.sin(a.a + da * t), Math.cos(a.a + da * t));
     uniforms.uFar.value = far;
     uniforms.uDay.value = day;
     gl.render(scene, cam);

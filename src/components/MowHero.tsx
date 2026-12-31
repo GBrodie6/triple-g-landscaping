@@ -20,6 +20,9 @@ export default function MowHero() {
   useEffect(() => {
     const cv = canvas.current!;
     const root = cv.closest<HTMLElement>(".mow")!;
+    // The blurred stand-in goes once the sharp photo is ready to paint.
+    const photo = root.querySelector<HTMLImageElement>(".mow-scene img")!;
+    photo.decode().catch(() => {}).then(() => { photo.style.background = "none"; });
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const pin = root.querySelector<HTMLElement>(".mow-pin")!;
     const view = root.querySelector<HTMLElement>(".mow-scene")!;

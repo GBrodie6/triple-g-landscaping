@@ -2,7 +2,7 @@
 .mow { position: relative; height: 560vh; background: #69adff; }
 .mow-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; background: linear-gradient(#4f93ef, #65a1f9 30%, #8cc2ff 62%); }
 .mow-scene { --from: 7; position: absolute; left: 50%; top: 0; width: max(100vw, 93svh); transform: translate3d(-50%, 7svh, 0); will-change: transform; }
-.mow-scene img { display: block; width: 100%; height: auto; }
+.mow-scene img { display: block; width: 100%; height: auto; background: var(--tiny) 0 0 / 100% 100% no-repeat; }
 .mow-scene canvas { position: absolute; left: 0; bottom: 0; width: 100%; height: 60%; opacity: 0; transition: opacity 0.5s; }
 .mow-scene canvas[data-on] { opacity: 1; }
 /* Early sun over the whole picture, gone by the middle of the job. */
