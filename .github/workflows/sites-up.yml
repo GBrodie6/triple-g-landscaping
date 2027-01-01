@@ -26,7 +26,7 @@ jobs:
             echo "::error::$1 is down or is missing the words: $2"; bad=1
           }
           check https://triple-g-landscaping.com "Triple G"
-          check https://www.golftradr.com/browse "GolfTradr"
+          # GolfTradr is left out: its bot protection turns this checker away.
           check https://www.shoreline-golf.com "Shoreline Golf"
           check https://www.gripfitr.com "GripFitr"
           check https://griffinbrodie.site "Griffin Brodie"
