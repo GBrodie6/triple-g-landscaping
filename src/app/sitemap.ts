@@ -1,6 +1,11 @@
 import type { MetadataRoute } from "next";
+import { servicePath, services } from "@/lib/services";
 import { siteUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: siteUrl, changeFrequency: "weekly" }, { url: `${siteUrl}/privacy`, changeFrequency: "yearly" }];
+  return [
+    { url: siteUrl, changeFrequency: "weekly", priority: 1 },
+    ...services.map((s) => ({ url: `${siteUrl}${servicePath(s.key)}`, changeFrequency: "monthly" as const, priority: 0.8 })),
+    { url: `${siteUrl}/privacy`, changeFrequency: "yearly", priority: 0.2 },
+  ];
 }

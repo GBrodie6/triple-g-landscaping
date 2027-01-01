@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import PhotoReveal from "./PhotoReveal";
@@ -13,6 +14,7 @@ export type ServiceItem = {
   /** object-position for the crop, since the source photos are portrait. */
   focus?: string;
   inSeason: boolean;
+  href: string;
 };
 
 /**
@@ -97,7 +99,9 @@ export default function ServicesList({
               <div>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                   <h3 className="text-2xl text-moss-dark sm:text-[2rem]">
-                    {service.title}
+                    <Link href={service.href} className="service-link">
+                      {service.title}
+                    </Link>
                   </h3>
                   {service.inSeason && (
                     <span className="rounded-full bg-moss-dark px-3 py-1 font-display text-[0.85rem] font-bold text-[color:var(--accent)]">

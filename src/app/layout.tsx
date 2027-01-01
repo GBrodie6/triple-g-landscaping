@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { servicePath, services } from "@/lib/services";
 import { site, siteUrl } from "@/lib/site";
 import MotionLayer from "@/components/motion/MotionLayer";
 import "./globals.css";
@@ -61,7 +62,9 @@ export const viewport: Viewport = {
 
 const localBusinessJsonLd = {
   "@context": "https://schema.org",
-  "@type": "LandscapingBusiness",
+  // schema.org has no landscaper type. This is the closest one Google knows.
+  "@type": "HomeAndConstructionBusiness",
+  "@id": `${siteUrl}/#business`,
   name: site.name,
   description,
   url: siteUrl,
@@ -102,17 +105,9 @@ const localBusinessJsonLd = {
   hasOfferCatalog: {
     "@type": "OfferCatalog",
     name: "Lawn care & landscaping services",
-    itemListElement: [
-      "Weekly mowing",
-      "Mulching and bed maintenance",
-      "Spring and fall cleanups",
-      "Tree and shrub care",
-      "Aeration and lawn renovation",
-      "General landscaping",
-      "Snow and ice removal",
-    ].map((name) => ({
+    itemListElement: services.map((s) => ({
       "@type": "Offer",
-      itemOffered: { "@type": "Service", name },
+      itemOffered: { "@type": "Service", name: s.title, description: s.body, url: `${siteUrl}${servicePath(s.key)}` },
     })),
   },
 };

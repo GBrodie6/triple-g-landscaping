@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 const PARTS: [title: string, text: string][] = [
   ["What this site collects", "Nothing by itself. There are no accounts, no visit counting, no ads, and no tracking cookies."],
-  ["When you ask for a quote", `The quote form opens an email in your own mail app, already filled in with what you typed. Nothing is sent until you press send there. The email goes to ${site.owner} at ${site.name}. The same goes for calls and texts to the number on this site.`],
+  ["When you ask for a quote", `The quote form opens a text or an email in your own app, already filled in with what you typed. Nothing is sent until you press send there. It goes to ${site.owner} at ${site.name}. The same goes for calls and texts to the number on this site.`],
   ["What we do with it", "We use your name, address, and contact details to answer you, price the job, and do the work. We do not sell them or share them for advertising."],
   ["Who else is involved", "Vercel hosts this site and its servers see your IP address to send you the page. Links to Google open Google, which has its own privacy policy."],
   ["Children", "This site is for homeowners and is not directed at children under 13. We do not knowingly collect anything from them."],

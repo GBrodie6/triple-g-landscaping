@@ -1,69 +1,15 @@
-"use client";
-
-import { useState, type FormEvent } from "react";
 import { site } from "@/lib/site";
+import type { Season } from "@/lib/season";
+import QuoteForm from "./QuoteForm";
 import Reveal from "./Reveal";
 import Stars from "./Stars";
 import { ClockIcon, MailIcon, MessageIcon, PhoneIcon, PinIcon } from "./Icons";
 
-const serviceOptions = [
-  "Weekly mowing",
-  "Mulching & bed maintenance",
-  "Spring or fall cleanup",
-  "Tree & shrub care",
-  "Aeration & lawn renovation",
-  "General landscaping",
-  "Snow & ice removal",
-  "Something else",
-];
-
-const fieldClass =
-  "w-full rounded-xl border border-moss/20 bg-stone-light px-4 py-3 text-moss-dark transition-colors placeholder:text-moss/40 hover:border-moss/35 focus:border-moss focus:outline-none";
-
-/** Labels inside the cream form card. */
-const labelClass =
-  "font-display text-sm font-bold text-moss/80";
-
-/** Same labels on the dark moss background, where the above has no contrast. */
+/** Labels on the dark moss background. */
 const darkLabelClass =
   "font-display text-sm font-bold text-sage-light";
 
-export default function Contact() {
-  const [sent, setSent] = useState(false);
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-
-    const name = String(data.get("name") ?? "").trim();
-    const phone = String(data.get("phone") ?? "").trim();
-    const email = String(data.get("email") ?? "").trim();
-    const town = String(data.get("town") ?? "").trim();
-    const service = String(data.get("service") ?? "").trim();
-    const details = String(data.get("details") ?? "").trim();
-
-    const subject = `Quote request${name ? ` from ${name}` : ""}${
-      service ? ` (${service})` : ""
-    }`;
-
-    const blank = "not provided";
-    const body = [
-      `Name: ${name || blank}`,
-      `Phone: ${phone || blank}`,
-      `Email: ${email || blank}`,
-      `Town: ${town || blank}`,
-      `Service: ${service || blank}`,
-      "",
-      "Details:",
-      details || blank,
-    ].join("\n");
-
-    window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(
-      subject,
-    )}&body=${encodeURIComponent(body)}`;
-    setSent(true);
-  }
-
+export default function Contact({ season }: { season: Season }) {
   return (
     <section
       id="contact"
@@ -76,7 +22,7 @@ export default function Contact() {
             Get a free quote
           </h2>
           <p className="mt-5 text-lg leading-relaxed text-stone/75">
-            The fastest way to get a quote. Tell us your address and what you want
+            The fastest way is to call or text. Say where you are and what you want
             done.
           </p>
         </Reveal>
@@ -159,132 +105,7 @@ export default function Contact() {
           </Reveal>
 
           <Reveal delay={120}>
-            <form
-              onSubmit={handleSubmit}
-              className="rounded-3xl bg-stone p-6 text-moss-dark sm:p-8"
-            >
-              <h3 className="text-xl text-moss-dark sm:text-2xl">
-                Or send a quote request
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-moss/85">
-                This opens your email app with the details filled in, addressed to
-                us.
-              </p>
-
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="name" className={labelClass}>
-                    Name
-                  </label>
-                  <input
-                    id="name"
-                    name="name"
-                    type="text"
-                    required
-                    autoComplete="name"
-                    className={fieldClass}
-                    placeholder="Jane Doe"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="phone" className={labelClass}>
-                    Phone
-                  </label>
-                  <input
-                    id="phone"
-                    name="phone"
-                    type="tel"
-                    required
-                    autoComplete="tel"
-                    className={fieldClass}
-                    placeholder="(203) 555-0100"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="email" className={labelClass}>
-                    Email <span className="normal-case">(optional)</span>
-                  </label>
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    className={fieldClass}
-                    placeholder="you@example.com"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="town" className={labelClass}>
-                    Town
-                  </label>
-                  <input
-                    id="town"
-                    name="town"
-                    type="text"
-                    required
-                    autoComplete="address-level2"
-                    className={fieldClass}
-                    placeholder="Madison"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1.5 sm:col-span-2">
-                  <label htmlFor="service" className={labelClass}>
-                    What do you need?
-                  </label>
-                  <select
-                    id="service"
-                    name="service"
-                    defaultValue={serviceOptions[0]}
-                    className={fieldClass}
-                  >
-                    {serviceOptions.map((option) => (
-                      <option key={option} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="flex flex-col gap-1.5 sm:col-span-2">
-                  <label htmlFor="details" className={labelClass}>
-                    Details <span className="normal-case">(optional)</span>
-                  </label>
-                  <textarea
-                    id="details"
-                    name="details"
-                    rows={4}
-                    className={`${fieldClass} resize-y`}
-                    placeholder="Roughly a half-acre, front and back, plus two beds along the driveway."
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                className="mt-6 w-full rounded-xl bg-moss px-6 py-4 font-display text-base font-extrabold tracking-[-0.01em] text-stone-light transition-colors hover:bg-moss-dark"
-              >
-                {sent ? (
-                  <svg className="sent-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M4.5 12.5l5 5 10-11" />
-                  </svg>
-                ) : null}
-                {sent ? "Opened in your email" : "Send quote request"}
-              </button>
-
-              <p
-                role="status"
-                aria-live="polite"
-                className="mt-3 min-h-[1.25rem] text-center text-sm text-moss/85"
-              >
-                {sent
-                  ? `Your email app should be open now. If nothing happened, email ${site.email} or just call.`
-                  : ""}
-              </p>
-            </form>
+            <QuoteForm season={season} />
           </Reveal>
         </div>
       </div>

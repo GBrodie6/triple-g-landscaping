@@ -27,7 +27,7 @@ export default function Home() {
         <Equipment />
         <Gallery />
         <Reviews />
-        <Contact />
+        <Contact season={season} />
       </main>
       <Footer />
       <MobileCallBar />

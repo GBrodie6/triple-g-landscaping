@@ -1,12 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
+import { servicePath, services } from "@/lib/services";
 import { site } from "@/lib/site";
 
 export default function Footer() {
   return (
     <footer data-surface="dark" className="bg-night pb-28 text-stone/70 md:pb-14">
       <div className="container-x pt-14">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
           <div>
             <Image
               src="/images/logo-horizontal-light.png"
@@ -52,6 +53,21 @@ export default function Footer() {
               </li>
             </ul>
           </div>
+
+          <nav aria-labelledby="foot-services">
+            <h2 id="foot-services" className="font-display text-base font-bold text-sage-light">
+              Services
+            </h2>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              {services.map((s) => (
+                <li key={s.key}>
+                  <Link href={servicePath(s.key)} className="transition-colors hover:text-sage-light">
+                    {s.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
           <div>
             <h2 className="font-display text-base font-bold text-sage-light">
