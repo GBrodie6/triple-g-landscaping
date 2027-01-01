@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { initMicro } from "./micro";
 import { initMotion, prefersReduced, type MotionConfig } from "./motion-kit";
+import { initSmooth } from "./smooth";
 
 const CONFIG: MotionConfig = {
   // The page has its own reveals (Reveal, PhotoReveal). This only opens the
@@ -27,6 +28,7 @@ type VTDocument = Document & { startViewTransition?: (cb: () => void) => { ready
  */
 export default function MotionLayer() {
   useEffect(() => initMotion(CONFIG), []);
+  useEffect(() => initSmooth(), []);
   // Clippings are cut from one of the lawn photos. See .micro-bit in page.css.
   useEffect(() => initMicro(".snap-track > li", { burst: "a.bg-sage-light, .mow-dock div a, .glass-orb, form button[type=submit]", bits: 18 }), []);
 
