@@ -53,9 +53,14 @@ export function glassBar(bar) {
     timer = 0;
     const b = host.getBoundingClientRect();
     if (!b.width) return;
-    const seen = [0.08, 0.35, 0.65, 0.92].map((k) => behind(host, b.left + b.width * k, b.top + b.height / 2)).filter((n) => n !== null);
-    if (!seen.length) return;
-    const l = seen.reduce((a, c) => a + c, 0) / seen.length;
+    // Three rows, and the lightest one decides: dark words on light glass can be
+    // read over anything, white words over half a white page cannot.
+    const rows = [0.12, 0.5, 0.88].map((y) => {
+      const seen = [0.08, 0.35, 0.65, 0.92].map((k) => behind(host, b.left + b.width * k, b.top + b.height * y)).filter((n) => n !== null);
+      return seen.length ? seen.reduce((a, c) => a + c, 0) / seen.length : null;
+    }).filter((n) => n !== null);
+    if (!rows.length) return;
+    const l = Math.max(...rows);
     // A gap between the two limits, so it cannot flip back and forth.
     if (l < 0.4) host.setAttribute("data-dark", "");
     else if (l > 0.56) host.removeAttribute("data-dark");

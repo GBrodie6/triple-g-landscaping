@@ -101,7 +101,8 @@ export default function Footer() {
         <div className="mt-12 flex flex-col gap-2 border-t border-stone/15 pt-6 text-sm sm:flex-row sm:items-center sm:justify-between">
           <p>
             &copy; {new Date().getFullYear()} {site.name}. All rights reserved.{" "}
-            <Link href="/privacy" className="inline-flex min-h-6 items-center underline underline-offset-4 hover:text-sage-light">Privacy</Link>
+            <Link href="/privacy" className="inline-flex min-h-6 items-center underline underline-offset-4 hover:text-sage-light">Privacy</Link>{" "}
+            <Link href="/accessibility" className="inline-flex min-h-6 items-center underline underline-offset-4 hover:text-sage-light">Accessibility</Link>
           </p>
           <p>
             {site.city}, {site.state},{" "}
