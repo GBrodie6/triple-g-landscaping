@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { site } from "@/lib/site";
 
 export default function Footer() {
@@ -78,7 +79,8 @@ export default function Footer() {
 
         <div className="mt-12 flex flex-col gap-2 border-t border-stone/15 pt-6 text-sm sm:flex-row sm:items-center sm:justify-between">
           <p>
-            &copy; {new Date().getFullYear()} {site.name}. All rights reserved.
+            &copy; {new Date().getFullYear()} {site.name}. All rights reserved.{" "}
+            <Link href="/privacy" className="inline-flex min-h-6 items-center underline underline-offset-4 hover:text-sage-light">Privacy</Link>
           </p>
           <p>
             {site.city}, {site.state},{" "}
