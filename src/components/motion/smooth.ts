@@ -20,7 +20,7 @@ export function initSmooth() {
     if (!live) return;
     // Menus, chats and lists that scroll on their own keep doing so, and the
     // page holds still while something is open on top of it.
-    lenis = new kit.default({ autoRaf: true, lerp: 0.1, allowNestedScroll: true, prevent: locked });
+    lenis = new kit.default({ autoRaf: true, lerp: 0.14, wheelMultiplier: 1.2, allowNestedScroll: true, prevent: locked });
     addEventListener("pointerdown", stop, true);
     addEventListener("click", stop, true);
     addEventListener("popstate", stop);

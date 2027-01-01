@@ -45,7 +45,9 @@ export default function SeasonHero({ season }: { season: YardSeason }) {
       // On narrow screens it also moves in on the drive, where the plowing and planting are.
       const close = !wide && season !== "fall";
       const w = m.w * (close ? 1 + tilt * 0.42 : 1);
-      const end = close ? -400 * (w / span) : m.ph - (w * 1900) / span;
+      // On a computer it stops while the trees and the house are still in view, so
+      // the truck and the whole drive fit instead of only the snow nearest you.
+      const end = close ? -400 * (w / span) : Math.max(m.ph - (w * 1900) / span, wide ? (-500 * w) / span : -Infinity);
       const top = m.from + (end - m.from) * tilt;
       const left = (m.pw - w) / 2 - (close ? tilt * Math.max(0, (w - m.pw) / 2) : 0);
       root.style.setProperty("--tilt", tilt.toFixed(3));

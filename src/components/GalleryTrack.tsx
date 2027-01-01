@@ -166,18 +166,18 @@ export default function GalleryTrack({ photos }: { photos: Photo[] }) {
   }
 
   return (
-    <div className="mt-12">
+    <div className="mt-12 lg:mt-8">
       <PhotoViewer photos={photos} ref={viewer} />
       <ul
         ref={trackRef}
-        className="snap-track flex gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 md:scroll-px-8 md:px-8 lg:gap-6 lg:scroll-px-[max(2rem,calc((100vw-78rem)/2+2rem))] lg:px-[max(2rem,calc((100vw-78rem)/2+2rem))]"
+        className="snap-track flex gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 md:scroll-px-8 md:px-8 lg:gap-6 lg:scroll-px-[max(2rem,calc((100vw-var(--wide,78rem))/2+2rem))] lg:px-[max(2rem,calc((100vw-var(--wide,78rem))/2+2rem))]"
         aria-label="Job photos"
         tabIndex={0}
       >
         {photos.map((photo, i) => (
           <li
             key={photo.src}
-            className="zoom-frame relative aspect-[4/5] w-[78vw] shrink-0 overflow-hidden rounded-3xl bg-moss-dark sm:w-[46vw] lg:w-[30rem]"
+            className="zoom-frame relative aspect-[4/5] w-[78vw] shrink-0 overflow-hidden rounded-3xl bg-moss-dark sm:w-[46vw] lg:w-[var(--tile)]"
           >
             {/* Wider than the tile on tablets and up, so the parallax
                 drift never shows an edge. */}
@@ -214,7 +214,7 @@ export default function GalleryTrack({ photos }: { photos: Photo[] }) {
         ))}
 
         {/* Closing tile, so the track ends on a way to get in touch. */}
-        <li className="relative flex aspect-[4/5] bg-moss w-[78vw] shrink-0 flex-col justify-end overflow-hidden rounded-3xl p-7 sm:w-[46vw] sm:p-10 lg:w-[30rem]">
+        <li className="relative flex aspect-[4/5] bg-moss w-[78vw] shrink-0 flex-col justify-end overflow-hidden rounded-3xl p-7 sm:w-[46vw] sm:p-10 lg:w-[var(--tile)]">
           <p className="font-display text-3xl leading-tight font-extrabold tracking-[-0.03em] text-stone-light sm:text-4xl">
             Want your lawn on this page?
           </p>

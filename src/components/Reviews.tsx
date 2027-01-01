@@ -43,10 +43,10 @@ const quotes = [
 
 export default function Reviews() {
   return (
-    <section id="reviews" className="bg-stone-light py-20 sm:py-28">
+    <section id="reviews" className="tg-reviews bg-stone-light py-20 sm:py-28">
       <div className="container-x">
         <Reveal className="flex flex-col items-start gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <div className="max-w-2xl">
+          <div>
             <h2 className="tg-title text-moss-dark">
               What customers say
             </h2>
@@ -71,7 +71,8 @@ export default function Reviews() {
           </a>
         </Reveal>
 
-        <Reveal delay={80} className="mt-12">
+        <div className="tg-said">
+        <Reveal delay={80} className="mt-12 lg:mt-0">
           <figure className="relative overflow-hidden rounded-3xl bg-moss-dark p-8 text-stone sm:p-14 lg:p-20">
             <QuoteMarkIcon className="relative w-14 text-[color:var(--accent)] sm:w-20" />
             <blockquote className="relative mt-6 max-w-3xl text-lg leading-relaxed text-stone-light sm:text-xl sm:leading-relaxed">
@@ -99,6 +100,7 @@ export default function Reviews() {
             </li>
           ))}
         </ul>
+        </div>
       </div>
     </section>
   );

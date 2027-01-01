@@ -14,7 +14,7 @@ export default function Services({ season }: { season: Season }) {
   ].map(({ key, title, body, image, focus }) => ({ title, body, image, focus, href: servicePath(key), inSeason: inSeason.includes(key) }));
 
   return (
-    <section id="services" className="bg-stone py-20 sm:py-28">
+    <section id="services" className="tg-services bg-stone py-20 sm:py-28">
       <div className="container-x">
         <Reveal className="grid gap-6 lg:grid-cols-[1fr_1.2fr] lg:items-end lg:gap-16">
           <div>

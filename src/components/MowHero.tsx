@@ -46,7 +46,7 @@ export default function MowHero() {
       if (mow && w !== m.w) mow.size(w, Math.min(w > 1100 ? 1.35 : 1.75, window.devicePixelRatio || 1));
       const cut = ((w - pin.clientWidth) / 2 / w) * span - side;
       if (mow) pace = mow.pace(cut, 1500 - cut);
-      m = { from, short: (pin.clientHeight / w) * span < 1080, run: Math.max(1, root.offsetHeight - pin.clientHeight), w };
+      m = { from, short: (pin.clientHeight / w) * span < 1300, run: Math.max(1, root.offsetHeight - pin.clientHeight), w };
     };
     const draw = () => {
       // The view tips down from the sky to the grass while the first pass starts.

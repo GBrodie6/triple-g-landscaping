@@ -14,10 +14,10 @@ export default function Contact({ season }: { season: Season }) {
     <section
       id="contact"
       data-surface="dark"
-      className="bg-moss-dark py-20 text-stone sm:py-28"
+      className="tg-contact bg-moss-dark py-20 text-stone sm:py-28"
     >
       <div className="container-x">
-        <Reveal className="max-w-2xl">
+        <Reveal className="max-w-2xl lg:max-w-none">
           <h2 className="tg-title text-stone-light">
             Get a free quote
           </h2>

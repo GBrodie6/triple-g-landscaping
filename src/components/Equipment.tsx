@@ -17,7 +17,7 @@ const CLAIM =
 
 export default function Equipment() {
   return (
-    <section data-surface="dark" className="relative bg-moss-dark text-stone">
+    <section data-surface="dark" className="tg-reliable relative bg-moss-dark text-stone">
       <div className="container-x grid gap-12 py-20 sm:py-28 lg:grid-cols-2 lg:gap-20">
         {/* On large screens the photo holds in place while the list moves
             past it. Plain CSS sticky, so there is no scroll-jacking. */}
@@ -55,7 +55,7 @@ export default function Equipment() {
             </p>
           </Reveal>
 
-          <ul className="mt-12 border-t border-stone/15">
+          <ul className="tg-points mt-12 border-t border-stone/15">
             {points.map((point, i) => (
               <Reveal
                 key={point}

@@ -66,9 +66,9 @@ const photos: Photo[] = [
 
 export default function Gallery() {
   return (
-    <section id="gallery" className="overflow-hidden bg-stone py-20 sm:py-28">
+    <section id="gallery" className="tg-gallery overflow-hidden bg-stone py-20 sm:py-28">
       <div className="container-x">
-        <Reveal className="max-w-3xl">
+        <Reveal className="max-w-3xl lg:max-w-none">
           <h2 className="tg-title text-moss-dark">
             Recent work around Madison and the shoreline
           </h2>

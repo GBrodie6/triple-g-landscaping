@@ -375,3 +375,8 @@
     transition: none;
   }
 }
+
+/* Numbers that change (prices, counts, timers) keep their width, so nothing
+   beside them jumps. Big headings keep the natural spacing. */
+body { font-variant-numeric: tabular-nums; }
+h1, h2 { font-variant-numeric: proportional-nums; }
