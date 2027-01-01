@@ -35,9 +35,16 @@ committing rather than pushing broken code.
 
 ## Things to know
 
-- **No backend.** The quote form composes a `mailto:` link to
-  owenmcconville18@gmail.com. Don't add an API route or a form service
-  unless asked.
+- **No backend.** The quote form (`QuoteForm.tsx`) writes the message and opens
+  the visitor's own texts or email to Owen with it filled in. Nothing is sent
+  until they press send there. Don't add an API route or a form service unless
+  asked.
+- **Service pages** are at `/services/[slug]`, all from `src/lib/services.ts`.
+  Add a service there and its page, links and sitemap entry follow. A link such
+  as `/?service=snow#quote` opens the form with that service picked.
+- **One address.** `next.config.ts` sends www to the plain domain.
+  `public/8ca7051f08979571ef53fc5bd8e58b44.txt` is the IndexNow key that lets
+  us tell Bing about new pages. Keep it.
 - **Never hardcode the deployment URL.** `siteUrl` in `src/lib/site.ts` reads
   `NEXT_PUBLIC_SITE_URL`, then falls back to Vercel's
   `VERCEL_PROJECT_PRODUCTION_URL`. A custom domain will be attached later and
@@ -58,13 +65,14 @@ committing rather than pushing broken code.
   winter from the date in Connecticut. It sets the `--accent` colour and which
   services lead the list, with a "Booking now" tag on them. The page revalidates
   hourly (`revalidate` in `page.tsx`) so this stays current.
-- **The opening is a time lapse of a mow.** `MowHero.tsx` pins the hero while
-  you scroll and drives a 3D scene (`src/components/mow/scene.ts`,
-  `mower.ts`): a rider on a zero-turn cuts the edge first, then stripes up and
-  back, pivoting on ground that is already cut, until the lawn is done. The
-  house and an uncut lawn are there from the first frame; nothing pops in. The
-  rider has no beard. three.js loads lazily, and the page shows a still picture
-  until it is ready, with reduced motion, or without 3D.
+- **The opening follows the season by itself** (`Hero.tsx`). Summer is
+  `MowHero.tsx`: a 3D time lapse (`src/components/mow/scene.ts`, `mower.ts`)
+  where a rider on a zero-turn cuts the edge first, then stripes up and back,
+  pivoting on ground that is already cut. Spring, fall and winter are
+  `SeasonHero.tsx`: Owen's own yard with planting, leaves, or snow and plowing.
+  Visitors never pick the season or weather. Scroll drives it, nothing pops in,
+  and the rider has no beard. three.js loads lazily, and the page shows a still
+  picture until it is ready, with reduced motion, or without 3D.
 - **Photos carry the rest.** Everything below the hero is Owen's own photos and
   plain type. No giant faded wordmarks, marquees, film grain, stripe bands, or
   01/02 numbering.
@@ -72,8 +80,9 @@ committing rather than pushing broken code.
   tile parallax, set up once in `src/lib/gsap.ts` and always through `useGSAP`
   with `gsap.matchMedia()`. Sections do not fade in on scroll. Reveals play
   through on a timer once triggered (`PhotoReveal.tsx`), because a scrubbed one
-  that stops half open looked broken on phones. No Lenis or smooth-scroll
-  libraries: they break the sticky services and reliability photos. Animate
+  that stops half open looked broken on phones. Mouse wheel and
+  trackpad scrolling is smoothed by Lenis in `motion/smooth.ts`, which moves the
+  real page scroll so sticky photos still work; phones are left alone. Animate
   transform, opacity and clip-path only. Everything is off under
   `prefers-reduced-motion`.
 - **Glass bar on phones** (`glass-nav.css`). Never put `filter`, `opacity`,
