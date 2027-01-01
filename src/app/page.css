@@ -201,3 +201,14 @@
   .mow-dock > div a { padding: 0 0.5rem; font-size: 0.9rem; gap: 6px; }
   .mow-dock > div a svg { width: 16px; }
 }
+
+/* A phone on its side: the whole name fits in the sky, above the trees. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .mow-scene { --from: 20; transform: translate3d(-50%, 20svh, 0); }
+  .mow-word { flex-direction: row; align-items: baseline; gap: 0.2em; top: 74px; font-size: min(10vw, 20svh); }
+  .mow-word span:first-child { font-size: 1em; }
+  .mow-dock { left: 50%; right: auto; bottom: 12px; translate: -50% 0; width: max-content; max-width: calc(100vw - 32px); grid-template-columns: minmax(0, 20rem) auto; gap: 4px 20px; padding: 12px 12px 12px 20px; }
+  .mow-dock > div { grid-row: span 2; order: 0; }
+  .mow-dock > div a { min-height: 48px; padding: 0 1.1rem; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 767px) { .mow-dock { bottom: 84px; grid-template-columns: auto; } .mow-dock p, .mow-dock > a { display: none; } .mow-dock > div { grid-row: auto; } }

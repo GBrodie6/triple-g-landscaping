@@ -19,7 +19,7 @@ const CONFIG: MotionConfig = {
   exclude: "dialog, [data-no-motion]",
 };
 
-type VTDocument = Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } };
+type VTDocument = Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void> } };
 
 /**
  * Site-wide cursor, press and section effects, plus the wipe when a menu link
@@ -44,12 +44,14 @@ export default function MotionLayer() {
       // Short hops scroll as usual. The wipe is for real jumps.
       if (Math.abs(target.getBoundingClientRect().top) < window.innerHeight * 0.8) return;
       e.preventDefault();
-      doc.startViewTransition!(() => {
+      const t = doc.startViewTransition!(() => {
         window.history.pushState(null, "", `#${id}`);
         target.scrollIntoView({ behavior: "instant", block: "start" });
         if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
         target.focus({ preventScroll: true });
-      }).ready.catch(() => {});
+      });
+      t.ready.catch(() => {});
+      t.finished.catch(() => {});
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);

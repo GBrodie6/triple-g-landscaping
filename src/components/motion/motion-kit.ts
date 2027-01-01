@@ -386,7 +386,10 @@ export function initMotion(cfg: MotionConfig, flush: (fn: () => void) => void = 
           replaying = false;
         }
       };
-      doc.startViewTransition!(run).ready.catch(() => {});
+      // A second tap or a slow page ends a transition early. The page still changes.
+      const t = doc.startViewTransition!(run);
+      t.ready.catch(() => {});
+      t.finished.catch(() => {});
     }, { capture: true, signal });
   }
 

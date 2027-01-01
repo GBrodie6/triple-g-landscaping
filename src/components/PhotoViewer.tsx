@@ -18,7 +18,7 @@ function morph(change: () => void, after?: () => void) {
   }
   const t = doc.startViewTransition(change);
   t.ready.catch(() => {});
-  t.finished.finally(() => after?.());
+  t.finished.catch(() => {}).finally(() => after?.());
 }
 
 /**

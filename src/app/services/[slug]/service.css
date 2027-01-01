@@ -50,4 +50,4 @@
   .job-top .job-photo { aspect-ratio: auto; height: min(76svh, 760px); }
   .job-covers, .job-ask { grid-template-columns: 1fr 1.5fr; }
 }
-@media (max-width: 480px) { .job-call { padding: 0 0.95rem; } .job-do a { flex: 1; justify-content: center; } }
+@media (max-width: 480px) { .job-call { padding: 0 0.95rem; } .job-do a { flex: 1; justify-content: center; padding: 0 0.8rem; white-space: nowrap; } }
