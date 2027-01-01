@@ -1,19 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { clamp, ease, isWide, part, watchWide } from "./mow/scroll";
 
-const clamp = (n: number) => Math.min(1, Math.max(0, n));
-const part = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
-const ease = (t: number) => t * t * (3 - 2 * t);
 /** The most the mower may drive in one frame, in metres, so it never jumps. */
 const FASTEST = 1.05;
-/** Screens wider than they are tall get the photo with more yard on both sides. */
-const WIDE = "(min-aspect-ratio: 1/1)";
-const watch = (tell: () => void) => {
-  const q = window.matchMedia(WIDE);
-  q.addEventListener("change", tell);
-  return () => q.removeEventListener("change", tell);
-};
 
 /**
  * The hero as a time lapse. As you scroll, a mower drives every pass of Owen's
@@ -23,7 +14,7 @@ const watch = (tell: () => void) => {
  */
 export default function MowHero() {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const wide = useSyncExternalStore(watch, () => window.matchMedia(WIDE).matches, () => null);
+  const wide = useSyncExternalStore(watchWide, isWide, () => null);
 
   useEffect(() => {
     if (wide === null) return;
@@ -101,7 +92,11 @@ export default function MowHero() {
     window.addEventListener("resize", again);
     const done = () => {
       // No 3D here: leave the finished lawn as it is.
+      live = false;
+      root.removeAttribute("data-live");
+      root.removeAttribute("data-away");
       root.setAttribute("data-flat", "");
+      view.style.transform = "";
     };
     import("./mow/scene")
       .then((k) => k.mowScene(cv, `/images/hero/lawn-uncut${wide ? "-wide" : ""}.webp`, window.innerWidth < 1000, side))

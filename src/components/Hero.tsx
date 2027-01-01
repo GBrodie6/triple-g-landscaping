@@ -1,6 +1,10 @@
 import { getImageProps } from "next/image";
 import { site } from "@/lib/site";
+import type { Season } from "@/lib/season";
+import { previews } from "./mow/previews";
+import { WIDE } from "./mow/scroll";
 import MowHero from "./MowHero";
+import SeasonHero from "./SeasonHero";
 import Stars from "./Stars";
 import { PhoneIcon } from "./Icons";
 
@@ -14,11 +18,20 @@ const tiny =
 /** The same photo with more yard on both sides, for screens wider than they are tall. */
 const tinyWide =
   "data:image/webp;base64,UklGRuQEAABXRUJQVlA4WAoAAAAQAAAARwAAOAAAQUxQSHABAAABkEPbtqk9+5wX2+5s2+psq7XRplKVkTqVbdu2bdvOPWcXn/4/9oiICcAvQUkjiTIkISoARERjJFKVJFRVRSOoQgSSnGZQKACJYlQVQKSKWIkQVyRGRZBkBkCQcoQMLQYicZ7ihQDkKZq3JmKHb9nUFCKIW3rWhnkF6w0Yv2L2+Vn5kDGSRCKlR1REmUXkoCHZRTOUKN/lyvOb7QfPWfToFrXM9KO7SN7YVgqq6Lb24EWSt+/SSXLfnolILIIjfLXlGu29c5Ri0qOPn5gkepK0EMhdGaMow0KSIQTSGYIZebljXggA0YyYEt6TDKS9KImCJ2k0N6eZGwe8/RACSf/ICYhanArBSLozrgWytWYQzQAg4ymaByONN6tUnEOjk6Qz9jaN8T9xAFqdpDPFjzYVmQAUXL5iz1tnwuDvaEzRmdD93bQZ91Nzf9EQuUr2O8uUnSk6091pS66/J0MISbkzPf2TpQWdJIPxK+jBnP+/DlZQOCBOAwAAUBIAnQEqSAA5AD7tZKpPqaUjoizZ+qkwHYlAGQC5gSq0wDea59G2sK4n9DrjYKRQD19IoscVLKHR9e68oCvtVX2jN4BFjbdqSX7W7EAOnbhjFVrzLFUPgCMuoeDwy10EFcExwHEzm6Vg3BpjDJwNtgsRgAl+GIP8zC03VSx3sStXT00/7E72bmVSFJYJr2v7zWrCrZ31FEZ110AA/vd4DcMvxGVG/LUiYmYJFP3GMKWDdWmKNI5TTBER+7PN8QZK/Jb8dkvUW52GDroOTNstjf9Vc93qQ/LrXbx0GMpJgEUUidwrP73YtaDAjqBLja9I1FZVA7ocYCUlPnH+BjF+s2wAWDfwL51laZ6/AeMcl3bFLDkACoQivQFNKRoF1PzlMc3YaYry62sB4lHc7RKxIBvpnl51oM5b3mMfgr2xNjjnsJmLj6RGRP/33t+n0PZ7mEJQhjTfz88LN4jh58u8AMD8h5ke2E4NLneQ9u07MSWj9O3gXvnO/qX6Dkw5RdDrD7F7U7KB+c7zdUlL6TimvR/qeV5j4JeN9Q776DkCU/Ps7ILqC2Swx7Ao7wbn4vpJBhU+V14Tav8F3WDmAV0JlBO2V274WNO03sMvlN9bTn1hoBbAhcEXfqwbWfC1FnJ+2Wk7eiTmkQ4hTk++TzcjQBYFUe6aXbq4r8CgHEFjLJD530SkJzzjJAIqaw29eHB3a/6oGWWGO07j3thO97g/ktetxHcuxhDv5AH9Fqf28wm8YdFaWa2z4VWJr+gbBzkVYqLNj0/8gcJGewYkxULfPK13Ve31M8cJ4RElYnKDj+T8TtXqPUM20raoUG38Cinj7Cwa/DuidB7kCpuRJXYWp/PIV0PJHQBtNupBwaDEs9wVfaucZN++OMLmIZfVMRsCm7SMVrXPMvaEZJ0yZaJFHiI8ruNoBtec3qoQgymxbaEflVS/Vt1e0diWuZ82yxvMb6FcuH+1UqhNW91vkKop9E1MDqhX/fj0jgjAEO2dIa2F5LeuWd4JcAjIGRQ0tbuHGNHR3n/c64OqfzaPAovznCQH71U2VWbfygzH+mnwsGWfenYK9FpyHxdCCE19CvMV5LnGmFPdpcEhhuRqmJMRfUKHa6junbCiCbMZ9AAA";
-const WIDE = "(min-aspect-ratio: 1/1)";
 
-export default function Hero() {
+/** What the yard looks like in the picture, for people who cannot see it. */
+const alt: Record<Season, string> = {
+  summer: "Striped front lawn mowed by Triple G Landscaping in Madison, CT",
+  fall: "The same front lawn in Madison, CT in fall, with orange trees and leaves coming down",
+  winter: "The same front lawn in Madison, CT under snow on a winter evening",
+  spring: "The same front lawn in Madison, CT in spring",
+};
+
+/** The opening follows the time of year: mowing in summer, and the job of the season otherwise. */
+export default function Hero({ season }: { season: Season }) {
+  const name = season === "summer" ? "lawn-cut" : `yard-${season}`;
   const { props: wide } = getImageProps({
-    src: "/images/hero/lawn-cut-wide.webp",
+    src: `/images/hero/${name}-wide.webp`,
     alt: "",
     width: 2400,
     height: 1900,
@@ -26,7 +39,7 @@ export default function Hero() {
     quality: 82,
   });
   const { props: tall } = getImageProps({
-    src: "/images/hero/lawn-cut.webp",
+    src: `/images/hero/${name}.webp`,
     alt: "",
     width: 1500,
     height: 1900,
@@ -36,7 +49,7 @@ export default function Hero() {
     fetchPriority: "high",
   });
   return (
-    <section id="top" data-surface="dark" className="mow">
+    <section id="top" data-surface="dark" data-season={season} className="mow">
       <div className="mow-pin">
         {/* The name stands in the sky, behind the trees. */}
         <h1 className="mow-word" aria-label={site.name}>
@@ -50,13 +63,14 @@ export default function Hero() {
             </span>
           ))}
         </h1>
-        <div className="mow-scene" style={{ "--tiny": `url(${tiny})`, "--tiny-wide": `url(${tinyWide})` } as React.CSSProperties}>
+        <div className="mow-scene" style={{ "--tiny": `url(${previews[name] ?? tiny})`, "--tiny-wide": `url(${previews[`${name}-wide`] ?? tinyWide})` } as React.CSSProperties}>
           <picture>
             <source media={WIDE} srcSet={wide.srcSet} sizes={wide.sizes} width={2400} height={1900} />
-            <img {...tall} alt="Striped front lawn mowed by Triple G Landscaping in Madison, CT" />
+            <img {...tall} alt={alt[season]} />
           </picture>
-          <MowHero />
+          {season === "summer" && <MowHero />}
         </div>
+        {season !== "summer" && <SeasonHero season={season} />}
         <div className="mow-dock">
           <p>
             Weekly mowing, mulching, cleanups and snow removal in {site.city} and the

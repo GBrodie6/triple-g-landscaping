@@ -22,7 +22,7 @@ export default function Home() {
     >
       <Header />
       <main id="main">
-        <Hero />
+        <Hero season={season} />
         <Services season={season} />
         <Equipment />
         <Gallery />

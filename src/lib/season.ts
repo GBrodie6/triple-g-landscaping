@@ -3,8 +3,8 @@
  * season is worked out on the server from today's date in Connecticut and
  * the HTML always arrives in the right state, with no flash on load.
  *
- * Only the accent colour changes. The base black and moss palette stays
- * fixed so the brand looks the same all year.
+ * The accent colour, the order of the services and the opening scene change. The
+ * base black and moss palette stays fixed so the brand looks the same all year.
  */
 export type Season = "spring" | "summer" | "fall" | "winter";
 
@@ -55,6 +55,9 @@ export const seasons: Record<Season, SeasonInfo> = {
 };
 
 export function getSeason(date: Date = new Date()): Season {
+  // To look at another season on your own computer: SEASON=fall npm run build
+  const asked = process.env.SEASON as Season | undefined;
+  if (asked && asked in seasons) return asked;
   const month = Number(
     new Intl.DateTimeFormat("en-US", {
       month: "numeric",

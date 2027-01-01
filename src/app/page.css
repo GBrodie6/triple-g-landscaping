@@ -46,6 +46,20 @@
 }
 @media (prefers-reduced-motion: reduce) { .mow { height: auto; } .mow-pin { position: relative; } .mow-scene canvas, .mow-light { display: none; } }
 
+/* The same yard in the other seasons. The 3D picture covers the whole screen and
+   is clear where the sky is, so the name still stands behind the trees. */
+.yr { position: absolute; inset: 0; pointer-events: none; }
+.yr canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s; }
+.yr canvas[data-on] { opacity: 1; }
+.mow:has(.yr canvas[data-on]) .mow-scene { visibility: hidden; transition: visibility 0s 0.5s; }
+.mow:not([data-season="summer"]) { height: 430vh; }
+.mow[data-season="fall"] .mow-pin { background: linear-gradient(#3c7fc9, #86b2dc 24%, #f3d3a0 46%); }
+.mow[data-season="winter"], .mow[data-season="winter"] .mow-pin { background: #26334e linear-gradient(#26334e, #5b6c8f 26%, #c0b2bd 48%); }
+.mow[data-season="spring"] .mow-pin { background: linear-gradient(#4fa3f2, #a5d3ff 30%, #e6f5ff 50%); }
+@media (max-width: 767px) { .mow:not([data-season="summer"]) { height: 380vh; } }
+@media (prefers-reduced-motion: reduce) { .mow:not([data-season="summer"]) { height: auto; } }
+.mow.mow[data-flat] { height: auto; }
+
 /* ---------- Shared ---------- */
 .tg-title { font-size: clamp(3rem, 8.4vw, 8rem); font-weight: 900; font-stretch: 72%; line-height: 0.88; letter-spacing: -0.03em; }
 #gallery .tg-title { font-size: clamp(2.6rem, 6.4vw, 6rem); }
