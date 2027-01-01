@@ -84,7 +84,7 @@ export default async function ServicePage({ params }: Props) {
             <p>{page.intro}</p>
             <div className="job-do">
               <Link href={`/?service=${s.key}#quote`}>Get a free quote</Link>
-              <a href={`sms:${site.phoneHref}`}>Text {site.owner}</a>
+              {s.key === "mowing" || s.key === "aeration" ? <Link href="/estimate">Measure my lawn</Link> : <a href={`sms:${site.phoneHref}`}>Text {site.owner}</a>}
             </div>
           </div>
           <PhotoReveal radius={28} className="job-photo">

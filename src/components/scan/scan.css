@@ -1,0 +1,79 @@
+/* Measure your lawn: an address box beside a square seen from above. */
+.scan { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; align-items: start; }
+.scan-side, .scan-after { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; min-width: 0; }
+.scan-after:empty { display: none; }
+.scan form { position: relative; }
+.scan form > label, .scan-next legend { display: block; margin-bottom: 0.6rem; font-weight: 750; }
+.scan-box { display: flex; gap: 6px; padding: 6px; border-radius: 22px; background: #fff; box-shadow: 0 0 0 2px rgba(27, 37, 19, 0.16); transition: box-shadow 0.15s; }
+.scan-box:focus-within { box-shadow: 0 0 0 3px #4f8128; }
+.scan-box input { flex: 1; min-width: 0; min-height: 54px; padding: 0 0.9rem; border: 0; background: none; font-size: 1.15rem; font-weight: 600; outline: none; }
+.scan-box input::placeholder { color: #66715d; font-weight: 500; }
+.scan-box button { min-height: 54px; padding: 0 1.4rem; border-radius: 17px; background: var(--color-moss-dark); color: #fff; font-weight: 800; transition: scale 0.3s cubic-bezier(0.3, 1.8, 0.5, 1); }
+.scan-box button:active, .scan-tools button:active { scale: 0.94; }
+.scan-list { position: absolute; z-index: 5; left: 0; right: 0; margin-top: 8px; padding: 6px; border-radius: 22px; background: #fff; box-shadow: 0 22px 50px rgba(15, 25, 8, 0.28); }
+.scan-list li { display: flex; align-items: baseline; gap: 0.6rem; min-height: 52px; padding: 0.85rem 0.95rem; border-radius: 16px; cursor: pointer; }
+.scan-list li[aria-selected="true"] { background: #e6f3d6; }
+.scan-help { min-height: 1.5em; margin-top: 0.7rem; font-size: 0.98rem; line-height: 1.5; text-wrap: pretty; }
+.scan-size { font-size: clamp(1.25rem, 2vw, 1.6rem); font-weight: 750; line-height: 1.1; }
+.scan-size strong { display: block; font-size: clamp(4rem, 15vw, 6.5rem); font-weight: 900; font-stretch: 72%; line-height: 0.86; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.scan-lot { margin-top: 0.8rem; line-height: 1.5; max-width: 30rem; }
+.scan-next { display: grid; gap: 1.1rem; }
+.scan-message { width: fit-content; margin-left: auto; padding: 0.95rem 1.2rem; border-radius: 22px 22px 6px 22px; background: #3f6b1f; color: #fff; line-height: 1.45; overflow-wrap: anywhere; }
+
+.scan-main { min-width: 0; }
+.scan-view { position: relative; overflow: clip; aspect-ratio: 1; border-radius: 28px; background: #35502a; isolation: isolate; }
+.scan-view[data-brush] { cursor: crosshair; touch-action: none; }
+.scan-view canvas, .scan-edge { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scan:is([data-step="ask"], [data-step="load"]) :is(canvas, .scan-mower) { visibility: hidden; }
+.scan-edge path { fill: none; stroke: #fff; stroke-width: 3.5; stroke-linejoin: round; stroke-dasharray: 1; }
+.scan-mower { position: absolute; z-index: 2; translate: -50% -50%; opacity: 0; filter: drop-shadow(0 3px 4px rgba(8, 16, 4, 0.55)); min-width: 22px; }
+.scan-mower[data-on] { opacity: 1; }
+.scan-mower svg, .sample-mower svg { display: block; width: 100%; }
+.scan-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 0.9rem; }
+.scan-tools button { min-height: 46px; padding: 0 1.05rem; border-radius: 99px; background: #fff; font-weight: 700; transition: scale 0.3s cubic-bezier(0.3, 1.8, 0.5, 1), background-color 0.15s; }
+.scan-tools button[aria-pressed="true"] { background: var(--color-moss-dark); color: #fff; }
+.scan-tools button:disabled { opacity: 0.45; }
+.scan-tools p { flex: 1 1 12rem; font-size: 0.98rem; }
+.scan-credit { margin-top: 0.7rem; font-size: 0.85rem; line-height: 1.45; }
+
+.scan-sample, .scan-sample svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sample-mower { position: absolute; left: 0; top: 0; width: 8.6%; }
+.sample-mower svg { position: static; height: auto; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .scan-list:not([hidden]) li { animation: scan-drop 0.34s cubic-bezier(0.2, 1.3, 0.4, 1) calc(var(--i) * 30ms) backwards; }
+  @keyframes scan-drop { from { opacity: 0; transform: translateY(-12px); } }
+  .scan-out, .scan-next { animation: scan-up 0.5s cubic-bezier(0.2, 1.1, 0.4, 1) backwards; }
+  @keyframes scan-up { from { opacity: 0; transform: translateY(22px); } }
+  /* The photo settles from above, then the edge of the lot draws itself. */
+  .scan:is([data-step="mow"], [data-step="done"]) :is(.scan-photo, .scan-grass, .scan-edge) { animation: scan-land 1.25s cubic-bezier(0.16, 0.9, 0.2, 1) backwards; }
+  @keyframes scan-land { from { transform: scale(1.5) rotate(-3deg); opacity: 0; } }
+  .scan-edge path { animation: scan-draw 1.1s 0.35s ease-in-out backwards; }
+  @keyframes scan-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  /* The drawing: eleven passes, back and forth, then round again. */
+  .sample-row { transform-box: fill-box; transform-origin: var(--way) 50%; animation: sample-row 15s linear calc(var(--i) * 1s) infinite both; }
+  @keyframes sample-row { 0% { transform: scaleX(0); } 6.67%, 90% { transform: scaleX(1); opacity: 1; } 96%, 100% { transform: scaleX(1); opacity: 0; } }
+  .sample-mower { translate: -50% -50%; animation: sample-drive 15s linear infinite; }
+  @keyframes sample-drive {
+   0.00% { left: 17.2%; top: 15.94%; rotate: 90deg; } 6.32% { left: 86%; top: 15.94%; rotate: 90deg; }
+   6.67% { left: 86%; top: 22.81%; rotate: -90deg; } 12.98% { left: 17.2%; top: 22.81%; rotate: -90deg; }
+   13.33% { left: 17.2%; top: 29.69%; rotate: 90deg; } 19.65% { left: 86%; top: 29.69%; rotate: 90deg; }
+   20.00% { left: 86%; top: 36.56%; rotate: -90deg; } 26.32% { left: 17.2%; top: 36.56%; rotate: -90deg; }
+   26.67% { left: 17.2%; top: 43.44%; rotate: 90deg; } 32.98% { left: 86%; top: 43.44%; rotate: 90deg; }
+   33.33% { left: 86%; top: 50.31%; rotate: -90deg; } 39.65% { left: 17.2%; top: 50.31%; rotate: -90deg; }
+   40.00% { left: 17.2%; top: 57.19%; rotate: 90deg; } 46.32% { left: 86%; top: 57.19%; rotate: 90deg; }
+   46.67% { left: 86%; top: 64.06%; rotate: -90deg; } 52.98% { left: 17.2%; top: 64.06%; rotate: -90deg; }
+   53.33% { left: 17.2%; top: 70.94%; rotate: 90deg; } 59.65% { left: 86%; top: 70.94%; rotate: 90deg; }
+   60.00% { left: 86%; top: 77.81%; rotate: -90deg; } 66.32% { left: 17.2%; top: 77.81%; rotate: -90deg; }
+   66.67% { left: 17.2%; top: 84.69%; rotate: 90deg; } 72.98% { left: 86%; top: 84.69%; rotate: 90deg; }
+   77% { left: 108%; top: 84.4%; rotate: 90deg; } 77.1%, 100% { left: -12%; top: 15.9%; rotate: 90deg; } }
+  .scan-sample[data-busy] svg:first-child { animation: scan-busy 1.1s ease-in-out infinite alternate; }
+  @keyframes scan-busy { to { filter: brightness(1.25) saturate(1.2); transform: scale(1.04); } }
+}
+@media (prefers-reduced-motion: reduce) { .sample-mower { left: 50%; top: 75%; translate: -50% -50%; rotate: 90deg; } }
+@media (min-width: 900px) {
+  .scan { grid-template-columns: minmax(0, 1fr) minmax(0, min(74svh, 54vw)); gap: clamp(2rem, 5vw, 5rem); }
+  .scan { grid-template-rows: auto 1fr; row-gap: 1.25rem; }
+  .scan-main { grid-column: 2; grid-row: 1 / span 2; }
+  .scan-after { grid-column: 1; }
+}

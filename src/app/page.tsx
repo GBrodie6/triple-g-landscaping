@@ -6,6 +6,7 @@ import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import MobileCallBar from "@/components/MobileCallBar";
 import Reviews from "@/components/Reviews";
+import Measure from "@/components/Measure";
 import Services from "@/components/Services";
 import { getSeason, seasons } from "@/lib/season";
 
@@ -24,6 +25,7 @@ export default function Home() {
       <main id="main">
         <Hero season={season} />
         <Services season={season} />
+        <Measure />
         <Equipment />
         <Gallery />
         <Reviews />

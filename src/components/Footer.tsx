@@ -59,6 +59,11 @@ export default function Footer() {
               Services
             </h2>
             <ul className="mt-4 space-y-2.5 text-sm">
+              <li>
+                <Link href="/estimate" className="text-stone-light transition-colors hover:text-sage-light">
+                  Measure your lawn
+                </Link>
+              </li>
               {services.map((s) => (
                 <li key={s.key}>
                   <Link href={servicePath(s.key)} className="transition-colors hover:text-sage-light">

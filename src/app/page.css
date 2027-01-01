@@ -61,7 +61,7 @@
 .mow.mow[data-flat] { height: auto; }
 
 /* ---------- Shared ---------- */
-.tg-title { font-size: clamp(3rem, 8.4vw, 8rem); font-weight: 900; font-stretch: 72%; line-height: 0.88; letter-spacing: -0.03em; }
+.tg-title { font-size: clamp(3rem, 8.4vw, 8rem); font-weight: 900; font-stretch: 72%; line-height: 0.88; letter-spacing: -0.03em; word-spacing: 0.09em; }
 #gallery .tg-title { font-size: clamp(2.6rem, 6.4vw, 6rem); }
 
 /* Clippings: real blades, cut from a photo of a lawn. */
@@ -150,7 +150,7 @@
   html { font-size: clamp(87.5%, min(1.72svh, 1.06vw), 150%); }
   .tg-title { font-size: clamp(3rem, min(6.2vw, 10.5svh), 9rem); }
   .mow-word { top: calc(5.2rem + 1svh); font-size: min(10.6vw, 23svh); }
-  .tg-services, .tg-reliable > div, .tg-gallery, .tg-reviews, .tg-contact { padding-block: clamp(3.5rem, 9svh, 7rem); }
+  .tg-services, .tg-reliable > div, .tg-gallery, .tg-reviews, .tg-contact, section.tg-measure { padding-block: clamp(3.5rem, 9svh, 7rem); }
 
   /* Services: the whole list beside one photo, each line opening when pointed at. */
   .service-two { margin-top: 2rem; align-items: start; }
