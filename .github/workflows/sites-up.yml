@@ -1,0 +1,33 @@
+name: Sites up
+
+# Every hour: do the sites answer, with the words that should be on them? It
+# tries three times over two minutes first, so a blip is not reported. GitHub
+# emails the owner only when this fails. Nothing secret is used here.
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Open each site
+        run: |
+          bad=0
+          check() {
+            for try in 1 2 3; do
+              if curl -fsSL --max-time 20 -A "sites-up check" "$1" | grep -qi -- "$2"; then echo "up    $1"; return; fi
+              sleep 40
+            done
+            echo "::error::$1 is down or is missing the words: $2"; bad=1
+          }
+          check https://triple-g-landscaping.com "Triple G"
+          check https://www.golftradr.com/browse "GolfTradr"
+          check https://www.shoreline-golf.com "Shoreline Golf"
+          check https://www.gripfitr.com "GripFitr"
+          check https://griffinbrodie.site "Griffin Brodie"
+          exit $bad
